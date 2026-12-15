@@ -35,7 +35,7 @@ function Item({ focused, icon, label, badge, onPress, onLongPress }: { focused: 
       <Animated.View style={{ transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }] }}>
         <Icon name={focused ? icon.filled : icon.outline} size={24} color={focused ? colors.goldBright : 'rgba(221,225,254,0.6)'} />
       </Animated.View>
-      <T v="labelXs" color={focused ? colors.goldBright : 'rgba(221,225,254,0.55)'} style={{ fontSize: 9, lineHeight: 12, letterSpacing: 0.3, textTransform: 'none', marginTop: 2 }}>{label}</T>
+      <T v="labelXs" color={focused ? colors.goldBright : 'rgba(221,225,254,0.55)'} style={{ fontSize: 9, lineHeight: 12, letterSpacing: 0.3, textTransform: 'none', marginTop: 2, paddingHorizontal: 2, textAlign: 'center' }} numberOfLines={1}>{label}</T>
       {badge ? (
         <View style={styles.badge}>
           <T v="labelXs" color="#fff" style={{ fontSize: 10, lineHeight: 13, letterSpacing: 0 }}>{badge > 9 ? '9+' : badge}</T>

@@ -10,16 +10,24 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.noor.ramadan",
       "infoPlist": {
+        "NSAlarmKitUsageDescription": "Noor uses alarms to wake you for suhoor and the night prayer at the time you choose.",
         "NSLocationWhenInUseUsageDescription": "Noor uses your location to calculate prayer, suhoor and iftar times where you are."
       }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0D1227",
-        "foregroundImage": "./assets/android-icon-foreground.png"
+        "backgroundColor": "#070B16",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.noor.ramadan"
+      "package": "com.noor.ramadan",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -28,11 +36,26 @@
       "expo-router",
       "expo-status-bar",
       "expo-font",
-      "expo-notifications",
+      "expo-audio",
       [
-        "expo-location",
+        "expo-image-picker",
         {
-          "locationWhenInUsePermission": "Noor uses your location to calculate prayer, suhoor and iftar times where you are."
+          "photosPermission": "Noor uses your photos so you can choose a profile picture.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "./plugins/with-adhan-sounds",
+        {
+          "voices": [
+            "madinah",
+            "classic",
+            "short",
+            "shia"
+          ],
+          "icon": "./assets/notification-icon.png",
+          "color": "#FFD56B"
         }
       ],
       [
@@ -44,7 +67,79 @@
           "backgroundColor": "#0D1227"
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Noor uses your location to calculate prayer, suhoor and iftar times where you are.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.com.noor.ramadan",
+          "widgets": [
+            {
+              "name": "FastWidget",
+              "displayName": "Iftar and suhoor",
+              "description": "A live countdown to iftar, then to the end of suhoor.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular"
+                ]
+              },
+              "android": null
+            },
+            {
+              "name": "PrayerWidget",
+              "displayName": "Next prayer",
+              "description": "Time left to the next prayer, and today’s five.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular"
+                ]
+              },
+              "android": null
+            },
+            {
+              "name": "MonthWidget",
+              "displayName": "My Ramadan",
+              "description": "The day of Ramadan and the fasts you have kept.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular",
+                  "accessoryCircular"
+                ]
+              },
+              "android": null
+            },
+            {
+              "name": "KhatamWidget",
+              "displayName": "My khatam",
+              "description": "How far you are in the Quran and today’s pages.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "accessoryRectangular",
+                  "accessoryCircular"
+                ]
+              },
+              "android": null
+            }
+          ]
+        }
+      ]
     ],
     "scheme": "noor",
     "backgroundColor": "#0D1227"

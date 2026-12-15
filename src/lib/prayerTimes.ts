@@ -1,7 +1,7 @@
-// Real prayer times, calculated on the device with the `adhan` library
-// (astronomical formulas, no network). The method and Asr madhab come from settings.
-import { CalculationMethod, Coordinates, Madhab, PrayerTimes, Qibla, SunnahTimes } from 'adhan';
-import type { MethodId } from './cities';
+// Prayer times as Dates for the Ramadan screens. The numbers come from one place,
+// data/prayerSettings (your location, method, Asr school, minute corrections), so
+// the countdown, the Adhan, the reminders and the widgets always agree.
+import { currentPlace, timesFor as minutesFor } from '@/data/prayerSettings';
 
 export type PrayerId = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 
@@ -15,47 +15,38 @@ export const PRAYER_META: { id: PrayerId; name: string; arabic: string; icon: im
 
 export type DayTimes = Record<PrayerId, Date> & {
   sunrise: Date;
-  /** Suhoor ends at Fajr (imsak); iftar is at Maghrib. */
-  imsak: Date;
-  iftar: Date;
-  midnight: Date;
+  /** Start of the last third of the night that follows this day. */
   lastThird: Date;
 };
 
-export type TimesConfig = { lat: number; lng: number; method: MethodId; madhab: 'shafi' | 'hanafi' };
+const at = (day: Date, minutes: number) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, Math.round(minutes));
 
-export function timesFor(date: Date, c: TimesConfig): DayTimes {
-  const params = CalculationMethod[c.method]();
-  params.madhab = c.madhab === 'hanafi' ? Madhab.Hanafi : Madhab.Shafi;
-  const coords = new Coordinates(c.lat, c.lng);
-  const t = new PrayerTimes(coords, date, params);
-  const s = new SunnahTimes(t);
+/** One day's times at the chosen place. Suhoor ends at Fajr; iftar is at Maghrib. */
+export function timesFor(date: Date): DayTimes {
+  const t = minutesFor(date);
+  const next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+  const fajrNext = at(next, minutesFor(next).fajr);
+  const maghrib = at(date, t.maghrib);
   return {
-    fajr: t.fajr,
-    sunrise: t.sunrise,
-    dhuhr: t.dhuhr,
-    asr: t.asr,
-    maghrib: t.maghrib,
-    isha: t.isha,
-    imsak: t.fajr,
-    iftar: t.maghrib,
-    midnight: s.middleOfTheNight,
-    lastThird: s.lastThirdOfTheNight,
+    fajr: at(date, t.fajr),
+    sunrise: at(date, t.sunrise),
+    dhuhr: at(date, t.dhuhr),
+    asr: at(date, t.asr),
+    maghrib,
+    isha: at(date, t.isha),
+    lastThird: new Date(maghrib.getTime() + ((fajrNext.getTime() - maghrib.getTime()) * 2) / 3),
   };
 }
 
-export const qiblaBearing = (lat: number, lng: number) => Qibla(new Coordinates(lat, lng));
+export const placeName = () => currentPlace().name;
 
-export const fmtTime = (d: Date) => {
-  const h = d.getHours();
-  const m = d.getMinutes();
-  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
-};
+const pad = (n: number) => String(n).padStart(2, '0');
+
+export { fmtDate as fmtTime } from '@/lib/timeFormat';
 
 export const fmtCountdown = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
 };
 
 export const fmtDuration = (ms: number) => {

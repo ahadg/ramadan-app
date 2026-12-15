@@ -1,31 +1,29 @@
 // Prayer times for today and the week, calculated on the device for your
 // place, plus suhoor/iftar, the last third of the night and the qibla.
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
-import { AppHeader, Card, Icon, IconButton, Pill, Row, Screen, SectionHeader, T } from '@/components/ui';
-import { METHOD_LABELS } from '@/lib/cities';
-import { PRAYER_META, fmtCountdown, fmtTime, qiblaBearing, timesFor } from '@/lib/prayerTimes';
+import { StyleSheet } from 'react-native';
+import { AppHeader, Card, GhostButton, Icon, IconButton, Pill, Row, Screen, SectionHeader, T } from '@/components/ui';
+import { usePrayerSettings } from '@/data/prayerSettings';
+import { methodById } from '@/lib/prayerCalc';
+import { PRAYER_META, fmtCountdown, fmtTime, timesFor } from '@/lib/prayerTimes';
 import { useToday } from '@/lib/today';
-import { usePlace, useSettings } from '@/store/settings';
 import { colors, radius } from '@/theme/tokens';
 
 export default function PrayerTimesScreen() {
   const t = useToday();
-  const place = usePlace();
-  const { method, madhab } = useSettings();
-  const qibla = Math.round(qiblaBearing(place.lat, place.lng));
+  const { method, asr } = usePrayerSettings();
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(t.now.getFullYear(), t.now.getMonth(), t.now.getDate() + i);
-    return { d, times: timesFor(d, { lat: place.lat, lng: place.lng, method, madhab }) };
+    return { d, times: timesFor(d) };
   });
 
   return (
     <Screen>
-      <AppHeader back subtitle="Prayer times" right={<IconButton icon="map-marker-outline" label="Change place" onPress={() => router.push('/settings')} />} />
+      <AppHeader back subtitle="Prayer times" right={<IconButton icon="cog-outline" label="Adhan and prayer settings" onPress={() => router.push('/prayer-settings')} />} />
       <Card variant="gold" style={{ alignItems: 'center', gap: 4 }}>
         <T v="labelXs" color={colors.gold}>{t.next.name} in</T>
         <T v="monoLg" color={colors.goldBright} style={{ fontSize: 40, lineHeight: 46 }}>{fmtCountdown(t.next.at.getTime() - t.now.getTime())}</T>
-        <T v="bodySm" color={colors.textMuted}>{place.name} · {METHOD_LABELS[method]} · Asr {madhab === 'hanafi' ? 'Hanafi' : 'Shafi‘i/standard'}</T>
+        <T v="bodySm" color={colors.textMuted}>{t.placeName} · {methodById(method).name} · Asr {asr === 'hanafi' ? 'Hanafi' : 'standard'}</T>
       </Card>
 
       <Card>
@@ -62,17 +60,16 @@ export default function PrayerTimesScreen() {
           <T v="labelXs" color={colors.emeraldBright}>Last third</T>
           <T v="monoLg" style={{ fontSize: 22 }}>{fmtTime(t.times.lastThird)}</T>
         </Card>
-        <Card style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View style={{ transform: [{ rotate: `${qibla}deg` }] }}>
-            <Icon name="navigation" size={28} color={colors.gold} />
-          </View>
-          <View>
-            <T v="labelXs" color={colors.gold}>Qibla</T>
-            <T v="monoLg" style={{ fontSize: 22 }}>{qibla}°</T>
-          </View>
+        <Card onPress={() => router.push('/qibla')} style={{ flex: 1 }}>
+          <T v="labelXs" color={colors.gold}>Qibla</T>
+          <Row gap={6}>
+            <Icon name="compass-outline" size={24} color={colors.gold} />
+            <T v="headlineSm">Open compass</T>
+          </Row>
         </Card>
       </Row>
-      <T v="bodySm" color={colors.textFaint}>Qibla is degrees clockwise from true north.</T>
+      <GhostButton label="Adhan, alerts and calculation" icon="volume-high" tone="gold" onPress={() => router.push('/prayer-settings')} />
+      <GhostButton label="Prayers to make up" icon="history" onPress={() => router.push('/qada')} />
 
       <SectionHeader title="This week" subtitle="Suhoor and iftar" />
       <Card>

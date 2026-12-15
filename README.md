@@ -1,40 +1,50 @@
 # Noor · Ramadan Companion
 
-Expo (SDK 58) + expo-router app, built from the Noor Stitch designs in
-`stitch_ramadan_spiritual_community_suite/` and reusing patterns from the Tariq
-app (`../tariq/tariq-app`): floating tab bar, glass cards, Hijri calendar,
-bundled Quran text, khatam maths and the notification routing.
+Expo (SDK 58) + expo-router app: the Tariq app's features, shaped around Ramadan.
+It uses the same backend and accounts as Tariq (`../tariq-backend`), and works
+without an account for everything that is not about other people.
 
 ```bash
 npm install
-npx expo start          # press i / a / w
+npx expo run:ios        # or run:android. Widgets and alarms need a build, not Expo Go
 npx tsc --noEmit        # typecheck
 ```
 
-Outside Ramadan the home shows a countdown. To see the Ramadan screens now:
-Settings → Preview Ramadan → pick a day (21 and 27 show the odd-night UI).
+In development the app talks to the backend on the Mac that runs Metro, port 3000.
+Set `EXPO_PUBLIC_API_URL` for another server.
 
-## Tabs
+Outside Ramadan the home shows a countdown. To see the Ramadan screens now:
+Settings → Preview Ramadan → pick a day (21 and 27 show the odd-night UI). A
+preview keeps its own record, apart from the real one.
+
+## Screens
 
 | Tab | What it does |
 |---|---|
-| **Today** (`/`) | Moon of the day, Day N of 30 and its phase (Rahmah / Maghfirah / Najat), the fasting arc with a live iftar or suhoor countdown, rotating Sunnah of fasting, today's prayers (tap to log), the **Tonight** card in the last ten (glows on odd nights, with the Qadr dua), today's deeds, quick actions, your khatam ring, your circles with a live activity strip, and the day's ayah, deed, history and dua. |
-| **Quran** (`/quran`) | Personal Ramadan khatam: 1×, 2× or 3×, adaptive daily pages, +pages buttons, a 30-juz map, surah/juz index. Reader at `/quran/[surah]` with "Read to here". |
-| **Together** (`/circles`) | Group khatam circles (each member takes a juz, marks it done; at 30/30 the khatam is counted and a new round starts), dhikr circles with a shared goal, invite codes, open circles to join, and gatherings (community iftar, Taraweeh, odd-night qiyam, iftar packs). |
-| **Dhikr** (`/dhikr`) | Tasbih counter with presets (the Qadr dua is first in the last ten), daily and all-time totals, and the duas library (`/duas`). |
-| **30 Days** (`/journey`) | The month in its three tens, each day's moon and how full it is with deeds; odd nights and historic days marked. Day detail at `/day/[n]` with theme, ayah, history, prayers, deeds and a private reflection. |
+| **Today** (`/`) | Day of Ramadan, the live iftar or suhoor countdown, today's prayers, fast and deeds, the Tonight card in the last ten. |
+| **Quran** (`/quran`) | Khatam plan to finish by the night you choose, the reader with recitation, word by word and tafsir tools from Tariq. |
+| **Together** (`/ummah`) | Feed, finding members, salam, messages and buddy streaks (account), and the family khatam (on the phone). |
+| **Dhikr** (`/dhikr`) | Tasbih, azkar and the duas library. |
+| **30 Days** (`/journey`) | The month at a glance; each day opens at `/day/[n]`. |
 
-Other screens: `/qadr` (last ten nights plan, signs, Qadr dua counter), `/prayer`
-(today, the week's suhoor/iftar, last third, qibla), `/settings` (name, city or
-GPS, method, Asr madhab, moon-sighting ±days, reminders, preview), `/circle/new`.
+Also: `/fasting` (fasts and fasts to make up), `/taraweeh`, `/qadr` (last ten
+nights), `/giving` (zakat al-fitr and sadaqah log), `/family`, `/tahajjud` (alarms
+with a task to wake you), `/prayer`, `/qada`, `/qibla`, `/calendar`, `/sakinah`, `/live`.
 
-## Data and where it comes from
+## Home-screen widgets
 
-- **Prayer times**: calculated on the device by [`adhan`](https://github.com/batoulapps/adhan-js) (`src/lib/prayerTimes.ts`). Presets in `src/lib/cities.ts`.
-- **Hijri date / Ramadan day**: tabular Hijri from Tariq (`src/lib/hijri.ts`), ±1 day of moon sighting; the user can shift it in Settings. Ramadan 1448 is expected around 8 February 2027.
-- **Ramadan content**: `src/data/ramadan.ts` (phases, 30 daily themes, Badr 17th, Conquest of Makkah 20th, i'tikaf, odd nights, Zakat al-Fitr…), `src/data/duas.ts`, `src/data/dhikr.ts`, each with hadith/ayah references. Please review with a scholar before release. The "three tens" wording is shown as a reflection, since its hadith is weak.
-- **Quran text**: `src/data/quran-text.json`, copied from Tariq (Tanzil Uthmani + Pickthall).
-- **Reminders**: `src/store/reminders.ts` schedules one-off notifications for the next 7 days (suhoor, iftar, Taraweeh, Quran, evening dhikr, last-third qiyam and the odd-night alert) and re-plans when settings change.
-- **Circles and gatherings are sample data on the device** (`src/store/circles.ts`). To make them real, replace the store's actions with calls to a backend (Supabase/Firebase or `../tariq/tariq-backend`); the screens only use the store.
+Four of them: iftar and suhoor, next prayer, my Ramadan, my khatam.
+`src/widgets/plan.ts` works out what they show for the next 8 days, and
+`WidgetUpdater` hands it over when something changes or the app opens.
 
-All state is saved with zustand + AsyncStorage (`src/store/*`).
+- **iPhone**: `expo-widgets` (WidgetKit), drawn in `src/widgets/native.ios.tsx`, set up in `app.json`.
+- **Android**: `modules/home-widgets`. After changing `widgets.json` run `python3 modules/home-widgets/generate.py`.
+
+## Good to know
+
+- **Prayer times** come from `src/data/prayerSettings.ts` only, so the countdown, Adhan, reminders and widgets agree.
+- **Adhan sounds** for notifications go through `plugins/with-adhan-sounds.js`: `.m4a` on Android, `.caf` on iPhone. Both in `res/raw` would stop the Android build.
+- **Backup** (`src/server/sync.ts`) merges, never overwrites. Saving needs Tariq+.
+- **Icons**: `/usr/bin/python3 scripts/make-icons.py` makes them all from `assets/brand/logo-source.png`.
+- **Ramadan content** (`src/data/ramadan.ts`, `duas.ts`, `dhikr.ts`) carries its references. Please have a scholar review it before release. The "three tens" wording is shown as a reflection, since its hadith is weak.
+- **Hijri dates** can differ by a day with the moon; Settings → Moon sighting shifts them.

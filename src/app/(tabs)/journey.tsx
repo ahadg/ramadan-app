@@ -3,22 +3,21 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Moon } from '@/components/Moon';
-import { Card, Icon, Pill, ProgressBar, Row, Screen, Stat, T } from '@/components/ui';
+import { Card, GhostButton, Icon, Pill, ProgressBar, Row, Screen, Stat, T } from '@/components/ui';
 import { PHASES, SIGNIFICANCE, isOddNight, themeOf } from '@/data/ramadan';
 import { useToday } from '@/lib/today';
-import { dayScore, journeyStreak, trackKey, useTracker } from '@/store/tracker';
+import { journeyStreak, useRamadanDays } from '@/data/ramadanLog';
 import { colors, phaseColors, radius, space } from '@/theme/tokens';
 
 export default function Journey() {
   const { ramadan } = useToday(60000);
-  const days = useTracker((s) => s.days);
+  const days = useRamadanDays(ramadan);
   const year = ramadan.year;
   const today = ramadan.inRamadan ? ramadan.day : 0;
-  const logs = Array.from({ length: 30 }, (_, i) => days[trackKey(year, i + 1)]);
-  const fasts = logs.filter((l) => l?.deeds.fast).length;
-  const prayers = logs.reduce((a, l) => a + Object.values(l?.prayers ?? {}).filter(Boolean).length, 0);
-  const taraweeh = logs.filter((l) => l?.deeds.taraweeh).length;
-  const streak = today ? journeyStreak(days, year, today) : 0;
+  const fasts = days.filter((d) => d.deeds.fast).length;
+  const prayers = today ? days.slice(0, today).reduce((a, d) => a + d.prayers.length, 0) : 0;
+  const taraweeh = days.filter((d) => d.deeds.taraweeh).length;
+  const streak = today ? journeyStreak(days, today) : 0;
 
   return (
     <Screen>
@@ -34,10 +33,18 @@ export default function Journey() {
         <Stat label="Taraweeh" value={`${taraweeh}`} caption="nights" icon="weather-night" tone="gold" />
       </Row>
 
+      <Row gap={8}>
+        {[
+          { label: 'Fasting', href: '/fasting' as const },
+          { label: 'Taraweeh', href: '/taraweeh' as const },
+          { label: 'Giving', href: '/giving' as const },
+        ].map((x) => <GhostButton key={x.label} label={x.label} tone="gold" onPress={() => router.push(x.href)} style={{ flex: 1 }} />)}
+      </Row>
+
       {PHASES.map((p) => {
         const pc = phaseColors[p.id];
         const range = Array.from({ length: 10 }, (_, i) => p.days[0] + i);
-        const avg = range.reduce((a, d) => a + dayScore(logs[d - 1], d), 0) / 10;
+        const avg = range.reduce((a, d) => a + days[d - 1].share, 0) / 10;
         return (
           <Card key={p.id} style={{ borderColor: `${pc.main}55`, gap: 12 }}>
             <Row style={{ justifyContent: 'space-between' }}>
@@ -50,7 +57,7 @@ export default function Journey() {
             <T v="bodySm" color={colors.textMuted}>{p.focus}</T>
             <View style={styles.grid}>
               {range.map((d) => {
-                const score = dayScore(logs[d - 1], d);
+                const score = days[d - 1].share;
                 const isToday = d === today;
                 const future = today > 0 && d > today;
                 const special = SIGNIFICANCE[d]?.some((s) => s.kind === 'event');

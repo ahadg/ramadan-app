@@ -2,16 +2,28 @@
 // dua with a counter, and the signs of Laylat al-Qadr from the hadith.
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Stars } from '@/components/Ambient';
-import { AppHeader, Card, GoldButton, Icon, type IconName, Pill, Row, Screen, SectionHeader, T } from '@/components/ui';
+import { AppHeader, Card, GhostButton, GoldButton, Icon, type IconName, Pill, Row, Screen, SectionHeader, T } from '@/components/ui';
 import { QADR_DUA, isOddNight } from '@/data/ramadan';
 import { fmtTime } from '@/lib/prayerTimes';
-import { dateKey, useToday } from '@/lib/today';
+import { dateKey, ramadanKey, useToday } from '@/lib/today';
+import { useDevotion } from '@/data/DevotionContext';
 import { useDhikr } from '@/store/dhikr';
 import { trackKey, useTracker } from '@/store/tracker';
 import { colors, radius, space } from '@/theme/tokens';
+
+/** What was ticked on each of the last ten nights. */
+const useQadrPlan = create<{ nights: Record<string, Record<string, boolean>>; toggle: (night: string, id: string) => void }>()(
+  persist((set) => ({ nights: {}, toggle: (n, id) => set((s) => ({ nights: { ...s.nights, [n]: { ...s.nights[n], [id]: !s.nights[n]?.[id] } } })) }), {
+    name: 'noor.qadrPlan.v1',
+    storage: createJSONStorage(() => AsyncStorage),
+    partialize: ({ nights }) => ({ nights }),
+  }),
+);
 
 const PLAN: { id: string; icon: IconName; title: string; detail: string }[] = [
   { id: 'maghrib', icon: 'weather-sunset-down', title: 'Iftar and Maghrib', detail: 'Break the fast, make dua, pray Maghrib in congregation.' },
@@ -34,10 +46,13 @@ export default function Qadr() {
   const r = t.ramadan;
   const night = r.inRamadan ? Math.max(21, Math.min(30, r.tonight)) : 21;
   const isTonight = r.inRamadan && r.tonight >= 21 && r.tonight <= 30;
-  const [done, setDone] = useState<Record<string, boolean>>({});
+  const key = ramadanKey(r);
+  const plan = useQadrPlan();
+  const done = plan.nights[`${key}-${night}`] ?? {};
   const toggleDeed = useTracker((s) => s.toggleDeed);
-  const qiyamDone = useTracker((s) => s.days[trackKey(r.year, Math.min(30, night))]?.deeds.qiyam);
+  const qiyamDone = useTracker((s) => s.days[trackKey(key, night)]?.deeds.qiyam);
   const { tap, byDay } = useDhikr();
+  const { markTasbih } = useDevotion();
   const afw = byDay[dateKey()]?.afw ?? 0;
 
   return (
@@ -71,18 +86,18 @@ export default function Qadr() {
         <T v="bodySm" color={colors.textMuted} style={{ textAlign: 'center' }}>{QADR_DUA.latin}</T>
         <T v="bodyMd" style={{ textAlign: 'center' }}>{QADR_DUA.en}</T>
         <T v="labelMd" color={colors.gold} style={{ textAlign: 'center' }}>{QADR_DUA.source}</T>
-        <GoldButton label={`Say it · ${afw} today`} icon="fingerprint" onPress={() => tap('afw')} />
+        <GoldButton label={`Say it · ${afw} today`} icon="fingerprint" onPress={() => { tap('afw'); markTasbih(); }} />
       </Card>
 
       <SectionHeader title="Tonight’s plan" subtitle="Tick as you go" />
       {PLAN.map((p) => {
-        const on = !!done[p.id] || (p.id === 'qiyam' && !!qiyamDone);
+        const on = p.id === 'qiyam' ? !!qiyamDone : !!done[p.id];
         return (
           <Pressable
             key={p.id}
             onPress={() => {
-              setDone((d) => ({ ...d, [p.id]: !on }));
-              if (p.id === 'qiyam' && r.inRamadan) toggleDeed(r.year, Math.min(30, night), 'qiyam');
+              if (p.id !== 'qiyam') plan.toggle(`${key}-${night}`, p.id);
+              else if (r.inRamadan) toggleDeed(key, night, 'qiyam');
             }}
             style={[styles.step, on && { borderColor: colors.emeraldStroke, backgroundColor: colors.emeraldSoft }]}
           >
@@ -96,6 +111,8 @@ export default function Qadr() {
       })}
       <T v="bodySm" color={colors.textMuted}>Last third of tonight starts around {fmtTime(t.times.lastThird)}.</T>
 
+      <GhostButton label="Set an alarm for the last third" icon="alarm" tone="gold" onPress={() => router.push('/tahajjud?tab=alarms' as never)} />
+
       <SectionHeader title="Signs of the night" />
       <Card>
         {SIGNS.map((s) => (
@@ -106,11 +123,11 @@ export default function Qadr() {
         ))}
       </Card>
 
-      <Card variant="emerald" onPress={() => router.push('/circle/new')} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+      <Card variant="emerald" onPress={() => router.push('/family')} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
         <Icon name="account-group" size={24} color={colors.emeraldBright} />
         <View style={{ flex: 1 }}>
           <T v="headlineSm">Seek it together</T>
-          <T v="bodySm" color={colors.textMuted}>Start a circle to finish the Quran by the 27th night.</T>
+          <T v="bodySm" color={colors.textMuted}>Split the Quran with your family and finish it by the 27th night.</T>
         </View>
       </Card>
       <Pill label="Seek every odd night. No one knows for certain which it is." tone="neutral" icon="information-outline" />

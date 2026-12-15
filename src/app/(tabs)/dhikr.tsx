@@ -7,6 +7,7 @@ import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { BreathingOrb } from '@/components/Ambient';
 import { Card, GhostButton, Icon, Pill, Ring, Row, Screen, SectionHeader, T } from '@/components/ui';
 import { DHIKR, dhikrById } from '@/data/dhikr';
+import { useDevotion } from '@/data/DevotionContext';
 import { DUA_CATEGORIES } from '@/data/duas';
 import { dateKey, useToday } from '@/lib/today';
 import { todayTotal, useDhikr } from '@/store/dhikr';
@@ -20,6 +21,7 @@ export default function DhikrTab() {
   const count = byDay[dateKey()]?.[selected] ?? 0;
   const rounds = Math.floor(count / d.target);
   const inRound = count % d.target;
+  const { markTasbih } = useDevotion();
   const pop = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -28,6 +30,7 @@ export default function DhikrTab() {
 
   const onTap = () => {
     tap();
+    markTasbih();
     pop.setValue(0.94);
     Animated.spring(pop, { toValue: 1, friction: 4, tension: 200, useNativeDriver: true }).start();
   };
@@ -73,14 +76,20 @@ export default function DhikrTab() {
         </Row>
       </View>
 
-      <Card variant="emerald" onPress={() => router.navigate('/circles')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Icon name="account-multiple" size={24} color={colors.emeraldBright} />
-        <View style={{ flex: 1 }}>
-          <T v="headlineSm">Count with others</T>
-          <T v="bodySm" color={colors.textMuted}>Join a dhikr circle, like 100,000 salawat before Eid.</T>
-        </View>
-        <Icon name="chevron-right" size={20} color={colors.emeraldBright} />
-      </Card>
+      {[
+        { icon: 'dots-circle' as const, title: 'Tasbih beads', detail: 'Slide real beads, with their sound and feel', href: '/tasbih' as const, color: colors.gold },
+        { icon: 'white-balance-sunny' as const, title: 'Morning and evening azkar', detail: 'With counts, sources and after-prayer azkar', href: '/azkar' as const, color: colors.emeraldBright },
+        { icon: 'weather-night' as const, title: 'Sakinah', detail: 'Calm recitation and breathing for the night', href: '/sakinah' as const, color: colors.moon },
+      ].map((x) => (
+        <Card key={x.title} onPress={() => router.push(x.href)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Icon name={x.icon} size={24} color={x.color} />
+          <View style={{ flex: 1 }}>
+            <T v="headlineSm">{x.title}</T>
+            <T v="bodySm" color={colors.textMuted}>{x.detail}</T>
+          </View>
+          <Icon name="chevron-right" size={20} color={colors.textFaint} />
+        </Card>
+      ))}
 
       <SectionHeader title="Duas" subtitle="For Ramadan and every day" right={<Pressable onPress={() => router.push('/duas')}><T v="labelMd" color={colors.gold}>All ›</T></Pressable>} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

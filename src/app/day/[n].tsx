@@ -8,18 +8,25 @@ import { AppHeader, Card, Chip, Icon, Pill, Row, Screen, SectionHeader, T } from
 import { surahByNumber } from '@/data/quran';
 import { LAST_TEN_NIGHT, SIGNIFICANCE, deedsFor, isOddNight, phaseColor, phaseOf, themeOf } from '@/data/ramadan';
 import { PRAYER_META } from '@/lib/prayerTimes';
-import { useToday } from '@/lib/today';
-import { trackKey, useTracker } from '@/store/tracker';
+import { ramadanKey, useToday } from '@/lib/today';
+import { useDeedToggle, useRamadanDays } from '@/data/ramadanLog';
+import { usePrayers } from '@/data/PrayerContext';
+import { useTracker } from '@/store/tracker';
 import { colors, fonts, radius } from '@/theme/tokens';
 
 export default function DayScreen() {
   const { n } = useLocalSearchParams<{ n: string }>();
   const day = Math.max(1, Math.min(30, Number(n) || 1));
   const { ramadan } = useToday(60000);
-  const year = ramadan.year;
-  const log = useTracker((s) => s.days[trackKey(year, day)]);
-  const { toggleDeed, togglePrayer, setNote } = useTracker();
-  const [note, setLocal] = useState(log?.note ?? '');
+  const d = useRamadanDays(ramadan)[day - 1];
+  const toggle = useDeedToggle(ramadan);
+  const { setOn } = usePrayers();
+  const patch = useTracker((s) => s.patch);
+  const key = ramadanKey(ramadan);
+  // Days that haven't come yet can be read about, not ticked.
+  const open = ramadan.inRamadan && day <= ramadan.day;
+  const [note, setLocal] = useState(d.log?.note ?? '');
+  const saveNote = () => patch(key, day, { note });
   const theme = themeOf(day);
   const phase = phaseOf(day);
   const pc = phaseColor(day);
@@ -56,32 +63,33 @@ export default function DayScreen() {
         </Card>
       ))}
 
+      {open ? null : <T v="bodySm" color={colors.textMuted}>You can tick this day once it arrives.</T>}
       <SectionHeader title="Prayers" />
       <Row gap={6} style={{ flexWrap: 'wrap' }}>
         {PRAYER_META.map((p) => (
-          <Chip key={p.id} label={`${log?.prayers[p.id] ? '✓ ' : ''}${p.name}`} active={!!log?.prayers[p.id]} onPress={() => togglePrayer(year, day, p.id)} />
+          <Chip key={p.id} label={`${d.prayers.includes(p.id) ? '✓ ' : ''}${p.name}`} active={d.prayers.includes(p.id)} onPress={() => open && setOn(d.date, d.prayers.includes(p.id) ? d.prayers.filter((x) => x !== p.id) : [...d.prayers, p.id])} />
         ))}
       </Row>
 
       <SectionHeader title="Deeds" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {deedsFor(day).map((d) => {
-          const on = !!log?.deeds[d.id];
+        {deedsFor(day).map((x) => {
+          const on = !!d.deeds[x.id];
           return (
-            <Pressable key={d.id} onPress={() => toggleDeed(year, day, d.id)} style={[styles.chip, on && { backgroundColor: colors.emeraldSoft, borderColor: colors.emeraldStroke }]}>
-              <Icon name={on ? 'check-circle' : d.icon} size={16} color={on ? colors.emeraldBright : colors.textMuted} />
-              <T v="labelMd" color={on ? colors.emeraldBright : colors.text}>{d.label}</T>
+            <Pressable key={x.id} accessibilityRole="checkbox" accessibilityState={{ checked: on, disabled: !open }} disabled={!open} onPress={() => toggle(d, x.id)} style={[styles.chip, !open && { opacity: 0.5 }, on && { backgroundColor: colors.emeraldSoft, borderColor: colors.emeraldStroke }]}>
+              <Icon name={on ? 'check-circle' : x.icon} size={16} color={on ? colors.emeraldBright : colors.textMuted} />
+              <T v="labelMd" color={on ? colors.emeraldBright : colors.text}>{x.label}</T>
             </Pressable>
           );
         })}
       </View>
 
-      <SectionHeader title="Reflection" subtitle="Private, saved on this device" />
+      <SectionHeader title="Reflection" subtitle="Private, only for you" />
       <TextInput
         value={note}
         onChangeText={setLocal}
-        onEndEditing={() => setNote(year, day, note)}
-        onBlur={() => setNote(year, day, note)}
+        onEndEditing={saveNote}
+        onBlur={saveNote}
         multiline
         placeholder="What did today teach you? What will you ask Allah for tonight?"
         placeholderTextColor={colors.textFaint}

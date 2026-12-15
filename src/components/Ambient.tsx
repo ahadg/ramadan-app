@@ -3,6 +3,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { startLoop } from '@/lib/motion';
 
 function useLoop(duration: number, delay = 0) {
   const v = useRef(new Animated.Value(0)).current;
@@ -14,7 +15,7 @@ function useLoop(duration: number, delay = 0) {
         Animated.timing(v, { toValue: 0, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
       ]),
     );
-    loop.start();
+    startLoop(loop);
     return () => loop.stop();
   }, [v, duration, delay]);
   return v;

@@ -39,6 +39,7 @@ export const colors = {
   text: '#DDE1FE',
   textMuted: 'rgba(221, 225, 254, 0.66)',
   textFaint: 'rgba(221, 225, 254, 0.4)',
+  sand: '#D3CBE0',
 };
 
 /** Ramadan's three tens, each with its own accent. */

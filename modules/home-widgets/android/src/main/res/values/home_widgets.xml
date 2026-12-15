@@ -1,0 +1,17 @@
+<resources>
+  <string name="fast_widget_title">Iftar and suhoor</string>
+  <string name="fast_widget_about">A live countdown to iftar, then to the end of suhoor.</string>
+  <string name="prayer_widget_title">Next prayer</string>
+  <string name="prayer_widget_about">Time left to the next prayer, and today’s five.</string>
+  <string name="month_widget_title">My Ramadan</string>
+  <string name="month_widget_about">The day of Ramadan and the fasts you have kept.</string>
+  <string name="khatam_widget_title">My khatam</string>
+  <string name="khatam_widget_about">How far you are in the Quran and today’s pages.</string>
+  <color name="home_widget_accent">#FFD56B</color>
+  <color name="home_widget_text">#F2F3FF</color>
+  <color name="home_widget_soft">#A9B0D6</color>
+  <color name="home_widget_done">#4EDEA3</color>
+  <color name="home_widget_track">#33FFFFFF</color>
+  <color name="home_widget_top">#262F68</color>
+  <color name="home_widget_bottom">#0D1227</color>
+</resources>

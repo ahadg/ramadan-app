@@ -1,0 +1,73 @@
+{
+  "colors": {
+    "accent": "#FFD56B",
+    "text": "#F2F3FF",
+    "soft": "#A9B0D6",
+    "done": "#4EDEA3",
+    "track": "#33FFFFFF",
+    "top": "#262F68",
+    "bottom": "#0D1227"
+  },
+  "widgets": [
+    {
+      "name": "FastWidget",
+      "title": "Iftar and suhoor",
+      "about": "A live countdown to iftar, then to the end of suhoor.",
+      "cells": [
+        2,
+        2
+      ],
+      "preview": [
+        "Ramadan 12",
+        "Iftar in",
+        "3:24:10",
+        "Maghrib 18:21"
+      ]
+    },
+    {
+      "name": "PrayerWidget",
+      "title": "Next prayer",
+      "about": "Time left to the next prayer, and today’s five.",
+      "cells": [
+        4,
+        2
+      ],
+      "preview": [
+        "Next prayer",
+        "Asr",
+        "1:12:45",
+        "Fajr · Dhuhr · Asr · Maghrib · Isha"
+      ]
+    },
+    {
+      "name": "MonthWidget",
+      "title": "My Ramadan",
+      "about": "The day of Ramadan and the fasts you have kept.",
+      "cells": [
+        4,
+        2
+      ],
+      "preview": [
+        "Ramadan",
+        "Day 12",
+        "11 kept",
+        "18 days left"
+      ]
+    },
+    {
+      "name": "KhatamWidget",
+      "title": "My khatam",
+      "about": "How far you are in the Quran and today’s pages.",
+      "cells": [
+        2,
+        2
+      ],
+      "preview": [
+        "My khatam",
+        "Juz 12",
+        "38%",
+        "6 pages left today"
+      ]
+    }
+  ]
+}

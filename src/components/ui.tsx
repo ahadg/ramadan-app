@@ -1,12 +1,34 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useTabBarInset } from './tabBarInset';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import type { ComponentProps, ReactNode } from 'react';
+import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import Animated, { Easing, FadeInDown, ReduceMotion, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
+import { fmtMinutes, fmtTime, useClockFormat } from '@/lib/timeFormat';
 import { colors, fonts, radius, space, type } from '@/theme/tokens';
+import { useTabBarInset } from './tabBarInset';
+
+const ArcCircle = Animated.createAnimatedComponent(Circle);
+
+/** Moves to `value` smoothly, or at once when the phone asks for reduced motion. */
+function useFill(value: number) {
+  const v = useSharedValue(0);
+  useEffect(() => {
+    v.value = withTiming(Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0)), { duration: 900, easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System });
+  }, [v, value]);
+  return v;
+}
+
+/** Content that fades and rises into place. Use `index` to stagger a list. */
+export function Enter({ children, index = 0, style }: { children: ReactNode; index?: number; style?: StyleProp<ViewStyle> }) {
+  return (
+    <Animated.View entering={FadeInDown.delay(60 + Math.min(index, 10) * 70).duration(520).easing(Easing.out(Easing.cubic)).reduceMotion(ReduceMotion.System)} style={style}>
+      {children}
+    </Animated.View>
+  );
+}
 
 export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -130,16 +152,36 @@ export function T({
   color = colors.text,
   style,
   numberOfLines,
+  fit,
 }: {
   children: ReactNode;
   v?: keyof typeof type;
   color?: string;
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
+  /** One line, shrinking the text a little if it doesn't fit (for times in narrow columns). */
+  fit?: boolean;
 }) {
   return (
-    <Text numberOfLines={numberOfLines} style={[type[v], { color }, style]}>
+    <Text numberOfLines={fit ? 1 : numberOfLines} adjustsFontSizeToFit={fit} minimumFontScale={fit ? 0.7 : undefined} style={[type[v], { color }, style]}>
       {children}
+    </Text>
+  );
+}
+
+/**
+ * A clock time ("HH:MM") in the chosen format, always on one line. In 12-hour
+ * format AM/PM is set smaller, so "12:08 PM" fits where "05:12" does.
+ */
+export function ClockTime({ time, minutes, v = 'bodyMd', color = colors.text, style }: { time?: string; minutes?: number; v?: keyof typeof type; color?: string; style?: StyleProp<TextStyle> }) {
+  const h12 = useClockFormat((c) => c.h12);
+  const text = minutes != null ? fmtMinutes(minutes, h12) : fmtTime(time, h12);
+  const [clock, suffix] = text.split(' ');
+  const size = StyleSheet.flatten([type[v], style])?.fontSize ?? 15;
+  return (
+    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[type[v], { color, fontVariant: ['tabular-nums'] }, style]}>
+      {clock}
+      {suffix ? <Text style={{ fontSize: Math.round(size * 0.68), letterSpacing: 0 }}> {suffix}</Text> : null}
     </Text>
   );
 }
@@ -240,30 +282,25 @@ export function GhostButton({
 /* ---------- Progress ---------- */
 
 export function ProgressBar({ value, tone = 'gold', height = 6 }: { value: number; tone?: 'gold' | 'emerald' | 'mixed'; height?: number }) {
-  const pct = Math.max(0, Math.min(1, value)) * 100;
+  const fill = useFill(value);
+  const width = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
   const gradient: [string, string] =
     tone === 'emerald' ? [colors.emerald, colors.emeraldBright] : tone === 'mixed' ? [colors.gold, colors.emeraldBright] : [colors.goldDim, colors.goldBright];
   return (
     <View style={{ height, borderRadius: height, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
-      <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${pct}%`, height: '100%' }} />
+      <Animated.View style={[{ height: '100%', borderRadius: height, overflow: 'hidden' }, width]}>
+        <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} />
+      </Animated.View>
     </View>
   );
 }
 
-export function Ring({
-  size = 180,
-  stroke = 12,
-  value,
-  children,
-}: {
-  size?: number;
-  stroke?: number;
-  value: number;
-  children?: ReactNode;
-}) {
+export function Ring({ size = 180, stroke = 12, value, children }: { size?: number; stroke?: number; value: number; children?: ReactNode }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
-  const v = Math.max(0, Math.min(1, value));
+  const fill = useFill(value);
+  // The arc is one full-length dash, slid back by what isn't done yet.
+  const arc = useAnimatedProps(() => ({ strokeDashoffset: c * (1 - fill.value), strokeOpacity: fill.value > 0.002 ? 1 : 0 }));
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
@@ -274,7 +311,8 @@ export function Ring({
           </SvgGradient>
         </Defs>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} fill="none" />
-        {v > 0 && <Circle
+        <ArcCircle
+          animatedProps={arc}
           cx={size / 2}
           cy={size / 2}
           r={r}
@@ -282,9 +320,9 @@ export function Ring({
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
-          strokeDasharray={`${c * v} ${c}`}
+          strokeDasharray={[c, c]}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        />}
+        />
       </Svg>
       {children}
     </View>
