@@ -1,0 +1,107 @@
+// Dhikr: a tasbih counter with Ramadan presets (the Qadr dua is highlighted in
+// the last ten), today's totals, and the duas collection.
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { BreathingOrb } from '@/components/Ambient';
+import { Card, GhostButton, Icon, Pill, Ring, Row, Screen, SectionHeader, T } from '@/components/ui';
+import { DHIKR, dhikrById } from '@/data/dhikr';
+import { DUA_CATEGORIES } from '@/data/duas';
+import { dateKey, useToday } from '@/lib/today';
+import { todayTotal, useDhikr } from '@/store/dhikr';
+import { colors, radius, space } from '@/theme/tokens';
+
+export default function DhikrTab() {
+  const { ramadan } = useToday(60000);
+  const lastTen = ramadan.inRamadan && ramadan.day >= 20;
+  const { selected, select, tap, reset, byDay, total } = useDhikr();
+  const d = dhikrById(selected);
+  const count = byDay[dateKey()]?.[selected] ?? 0;
+  const rounds = Math.floor(count / d.target);
+  const inRound = count % d.target;
+  const pop = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (lastTen && selected === 'subhanallah' && count === 0) select('afw');
+  }, [lastTen]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const onTap = () => {
+    tap();
+    pop.setValue(0.94);
+    Animated.spring(pop, { toValue: 1, friction: 4, tension: 200, useNativeDriver: true }).start();
+  };
+
+  const presets = lastTen ? [...DHIKR].sort((a, b) => Number(!!b.lastTen) - Number(!!a.lastTen)) : DHIKR;
+
+  return (
+    <Screen>
+      <Row style={{ justifyContent: 'space-between', marginTop: 4 }}>
+        <T v="headlineLg">Dhikr</T>
+        <Pill label={`${todayTotal(byDay).toLocaleString()} today · ${total.toLocaleString()} all`} tone="emerald" icon="fingerprint" />
+      </Row>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.margin }} contentContainerStyle={{ gap: 8, paddingHorizontal: space.margin }}>
+        {presets.map((p) => {
+          const on = p.id === selected;
+          return (
+            <Pressable key={p.id} onPress={() => select(p.id)} style={[styles.preset, on && styles.presetOn, p.lastTen && lastTen && !on && { borderColor: colors.goldStroke }]}>
+              <T v="labelMd" color={on ? colors.onGold : p.lastTen && lastTen ? colors.goldBright : colors.text}>{p.latin.length > 22 ? `${p.latin.slice(0, 20)}…` : p.latin}</T>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      {/* Counter */}
+      <View style={styles.counter}>
+        <LinearGradient colors={['#0E4A39', '#151A2F', '#0D1227']} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
+        <T v="arabic" color={colors.emeraldBright} style={{ textAlign: 'center', fontSize: d.ar.length > 30 ? 22 : 30, lineHeight: d.ar.length > 30 ? 42 : 54 }}>{d.ar}</T>
+        <T v="bodySm" color={colors.textMuted} style={{ textAlign: 'center' }}>{d.en} · {d.source}</T>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Count ${d.latin}, ${count} so far`} onPress={onTap} style={{ alignItems: 'center', marginVertical: 6 }}>
+          <Animated.View style={{ transform: [{ scale: pop }] }}>
+            <BreathingOrb colors={['#4EDEA3', '#06B77F']} size={170} period={5000}>
+              <Ring size={170} stroke={8} value={inRound / d.target}>
+                <T v="monoLg" color={colors.onGold} style={{ fontSize: 46, lineHeight: 52 }}>{inRound}</T>
+                <T v="labelXs" color="rgba(0,56,36,0.8)">of {d.target}</T>
+              </Ring>
+            </BreathingOrb>
+          </Animated.View>
+        </Pressable>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <T v="monoSm" color={colors.textMuted}>{count} today · {rounds} round{rounds === 1 ? '' : 's'}</T>
+          <GhostButton label="Reset" icon="restart" onPress={() => reset()} />
+        </Row>
+      </View>
+
+      <Card variant="emerald" onPress={() => router.navigate('/circles')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Icon name="account-multiple" size={24} color={colors.emeraldBright} />
+        <View style={{ flex: 1 }}>
+          <T v="headlineSm">Count with others</T>
+          <T v="bodySm" color={colors.textMuted}>Join a dhikr circle, like 100,000 salawat before Eid.</T>
+        </View>
+        <Icon name="chevron-right" size={20} color={colors.emeraldBright} />
+      </Card>
+
+      <SectionHeader title="Duas" subtitle="For Ramadan and every day" right={<Pressable onPress={() => router.push('/duas')}><T v="labelMd" color={colors.gold}>All ›</T></Pressable>} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {DUA_CATEGORIES.map((c) => (
+          <Pressable key={c.id} onPress={() => router.push({ pathname: '/duas', params: { cat: c.id } })} style={({ pressed }) => [styles.cat, pressed && { opacity: 0.7 }]}>
+            <View style={[styles.catIcon, { backgroundColor: `${c.color}22` }]}>
+              <Icon name={c.icon} size={22} color={c.color} />
+            </View>
+            <T v="headlineSm">{c.title}</T>
+            <T v="bodySm" color={colors.textMuted}>{c.duas.length} duas</T>
+          </Pressable>
+        ))}
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  preset: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.full, borderWidth: 1, borderColor: colors.glassStrokeStrong, backgroundColor: colors.glass1 },
+  presetOn: { backgroundColor: colors.emeraldBright, borderColor: colors.emeraldBright },
+  counter: { borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: colors.emeraldStroke, padding: space.md, gap: 6 },
+  cat: { width: '48.5%', padding: 14, gap: 6, borderRadius: radius.lg, backgroundColor: colors.glass1, borderWidth: 1, borderColor: colors.glassStroke },
+  catIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+});

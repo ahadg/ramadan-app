@@ -1,0 +1,460 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard (Twilight Glass) — Noor Ramadan Companion</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#0C1C55',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#25336B',
+        'light-on-primary-container': '#909DDC',
+        'light-secondary': '#775A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FECE56',
+        'light-on-secondary-container': '#735700',
+        'light-tertiary': '#002819',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00402A',
+        'light-on-tertiary-container': '#06B77F',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#151A2F',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#D4D8F5',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FF',
+        'light-surface-container': '#ECEDFF',
+        'light-surface-container-high': '#E4E7FF',
+        'light-surface-container-highest': '#DDE1FE',
+        'light-on-surface': '#151A2F',
+        'light-surface-variant': '#E2E1ED',
+        'light-on-surface-variant': '#454650',
+        'light-outline': '#767681',
+        'light-outline-variant': '#C6C5D1',
+        'light-inverse-surface': '#2A2F45',
+        'light-inverse-on-surface': '#EFEFFF',
+        'light-inverse-primary': '#B8C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#1E2C64',
+        'dark-primary-container': '#25336B',
+        'dark-on-primary-container': '#909DDC',
+        'dark-secondary': '#EEC14A',
+        'dark-on-secondary': '#3E2E00',
+        'dark-secondary-container': '#B38B12',
+        'dark-on-secondary-container': '#291D00',
+        'dark-tertiary': '#4EDEA3',
+        'dark-on-tertiary': '#003824',
+        'dark-tertiary-container': '#00402A',
+        'dark-on-tertiary-container': '#06B77F',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0D1227',
+        'dark-on-background': '#DDE1FE',
+        'dark-surface': '#0D1227',
+        'dark-surface-dim': '#0D1227',
+        'dark-surface-bright': '#33384F',
+        'dark-surface-container-lowest': '#080D21',
+        'dark-surface-container-low': '#151A2F',
+        'dark-surface-container': '#191E34',
+        'dark-surface-container-high': '#24293F',
+        'dark-surface-container-highest': '#2F344A',
+        'dark-on-surface': '#DDE1FE',
+        'dark-surface-variant': '#454650',
+        'dark-on-surface-variant': '#C6C5D1',
+        'dark-outline': '#90909B',
+        'dark-outline-variant': '#454650',
+        'dark-inverse-surface': '#DDE1FE',
+        'dark-inverse-on-surface': '#2A2F45',
+        'dark-inverse-primary': '#4D5B95',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Gelasio"', 'sans-serif'],
+        'headline': ['"Gelasio"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'ring-progress': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'ring-progress': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ring-progress': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-gradient-to-b from-light-surface via-light-surface-container-low to-light-surface dark:from-dark-surface-container-lowest dark:via-dark-surface dark:to-dark-primary-container/25 flex flex-col pb-24 relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Glass Header (Shell Parity) -->
+    <header class="flex items-center justify-between px-page-margin pt-gutter-md pb-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-full bg-light-surface-container-high/70 dark:bg-dark-surface-container-high/70 backdrop-blur-md border border-light-secondary/40 dark:border-dark-secondary/40 flex items-center justify-center shadow-[0_0_18px_rgba(238,193,74,0.22)]">
+          <span class="material-symbols-outlined text-title-md text-light-secondary dark:text-dark-secondary" style="font-variation-settings: &#39;FILL&#39; 1;">nights_stay</span>
+        </div>
+        <div>
+          <p class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface leading-none" data-design-text-token="headline-md">Noor</p>
+          <p class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary mt-0.5 tabular-nums" data-design-text-token="mono-sm">14 Ramadan 1447</p>
+        </div>
+      </div>
+      <a href="../prayer-times/PrayerTimes.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Prayer alerts" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-high/70 dark:bg-dark-surface-container-high/70 backdrop-blur-md text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+        <span class="material-symbols-outlined text-title-md">notifications_active</span>
+      </a>
+    </header>
+
+    <main class="flex-1 px-page-margin flex flex-col gap-section">
+
+      <!-- 1. Glassmorphic Interactive Fasting Schedule & Suhoor/Iftar Countdowns -->
+      <section aria-label="Daily Fasting Schedule" class="rounded-xl bg-gradient-to-br from-light-surface-container-high/85 via-light-surface-container/75 to-light-primary-container/35 dark:from-dark-surface-container-high/80 dark:via-dark-surface-container/70 dark:to-dark-primary-container/50 backdrop-blur-xl border border-light-secondary/35 dark:border-dark-secondary/35 shadow-[0_12px_36px_rgba(8,13,33,0.55)] p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div>
+            <h1 class="font-headline text-headline-lg-mobile text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg-mobile">Fasting Sanctuary</h1>
+            <p id="fast-day-meta" class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Day 14 · Maghfirah Phase</p>
+          </div>
+          <!-- Mode Toggle: Iftar / Suhoor -->
+          <div class="grid grid-cols-2 p-0.5 rounded-full bg-light-surface-container-lowest/70 dark:bg-dark-surface-container-lowest/70 border border-light-outline-variant/30 dark:border-dark-outline-variant/30">
+            <button type="button" id="btn-mode-iftar" onclick="setCountdownMode(&#39;iftar&#39;)" class="px-2.5 py-1 rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-sm">Iftar</button>
+            <button type="button" id="btn-mode-suhoor" onclick="setCountdownMode(&#39;suhoor&#39;)" class="px-2.5 py-1 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Suhoor</button>
+          </div>
+        </div>
+
+        <!-- Countdown + Crescent Arc Visual -->
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div>
+            <p id="countdown-title" class="font-label text-label-sm text-light-secondary dark:text-dark-secondary" data-design-text-token="label-sm">Time until Maghrib</p>
+            <p id="glass-countdown" class="font-mono text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface tabular-nums mt-0.5" data-design-text-token="display-lg-mobile">02:14:38</p>
+            <p id="fast-window-progress" class="font-mono text-mono-sm text-light-tertiary dark:text-dark-tertiary tabular-nums mt-1" data-design-text-token="mono-sm">83% of fast complete</p>
+          </div>
+          <svg viewBox="0 0 100 100" class="w-20 h-20 shrink-0 -rotate-90" role="img" aria-label="Fasting window progress">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="7" class="text-light-surface-container-highest/60 dark:text-dark-surface-container-highest/60"></circle>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="42.7" class="text-light-secondary dark:text-dark-secondary"></circle>
+          </svg>
+        </div>
+
+        <!-- Suhoor / Dhuhr / Asr / Iftar Timeline Strip -->
+        <div class="grid grid-cols-3 gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant/25 dark:border-dark-outline-variant/25">
+          <div class="rounded-lg bg-light-surface-container-lowest/50 dark:bg-dark-surface-container-lowest/50 p-2 text-center">
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Suhoor</p>
+            <p id="time-suhoor" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums mt-0.5">5:08 AM</p>
+          </div>
+          <div class="rounded-lg bg-light-surface-container-lowest/50 dark:bg-dark-surface-container-lowest/50 p-2 text-center">
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Iftar</p>
+            <p id="time-iftar" class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums mt-0.5">6:24 PM</p>
+          </div>
+          <div class="rounded-lg bg-light-surface-container-lowest/50 dark:bg-dark-surface-container-lowest/50 p-2 text-center">
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Taraweeh</p>
+            <p id="time-taraweeh" class="font-mono text-mono-sm text-light-tertiary dark:text-dark-tertiary tabular-nums mt-0.5">8:00 PM</p>
+          </div>
+        </div>
+
+        <!-- Day Selector -->
+        <div class="grid grid-cols-3 gap-gutter-xs">
+          <button type="button" onclick="selectFastDay(13, &#39;5:09 AM&#39;, &#39;6:23 PM&#39;, &#39;7:59 PM&#39;)" class="day-pill py-1.5 rounded-full bg-light-surface-container-lowest/50 dark:bg-dark-surface-container-lowest/50 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Day 13</button>
+          <button type="button" onclick="selectFastDay(14, &#39;5:08 AM&#39;, &#39;6:24 PM&#39;, &#39;8:00 PM&#39;)" class="day-pill py-1.5 rounded-full bg-light-tertiary/20 dark:bg-dark-tertiary/20 border border-light-tertiary/50 dark:border-dark-tertiary/50 font-label text-label-sm text-light-tertiary dark:text-dark-tertiary">Day 14 · Today</button>
+          <button type="button" onclick="selectFastDay(15, &#39;5:06 AM&#39;, &#39;6:25 PM&#39;, &#39;8:01 PM&#39;)" class="day-pill py-1.5 rounded-full bg-light-surface-container-lowest/50 dark:bg-dark-surface-container-lowest/50 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Day 15</button>
+        </div>
+      </section>
+
+      <!-- 2. Daily Good Deed Generator -->
+      <section aria-label="Daily Good Deed Generator" class="rounded-xl bg-gradient-to-br from-light-surface-container/80 to-light-tertiary-container/25 dark:from-dark-surface-container/80 dark:to-dark-tertiary-container/30 backdrop-blur-xl border border-light-tertiary/35 dark:border-dark-tertiary/35 p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md text-light-tertiary dark:text-dark-tertiary">auto_awesome</span>
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Good Deed Spark</h2>
+          </div>
+          <span id="deeds-done-badge" class="font-mono text-mono-sm text-light-tertiary dark:text-dark-tertiary tabular-nums" data-design-text-token="mono-sm">4 done</span>
+        </div>
+
+        <p id="deed-prompt-text" class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface text-pretty" data-design-text-token="body-lg">
+          Send a heartfelt dua message to a friend or elder you haven&#39;t checked in on this week.
+        </p>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" onclick="generateDeed()" class="inline-flex items-center justify-center gap-gutter-xs py-2.5 px-gutter-md rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/40 dark:border-dark-outline-variant/40 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface transition-transform duration-state-change active:scale-[0.98]">
+            <span class="material-symbols-outlined text-title-md text-light-secondary dark:text-dark-secondary">casino</span>
+            <span data-design-text-token="label-lg">New Deed</span>
+          </button>
+          <button type="button" onclick="completeDeed()" class="inline-flex items-center justify-center gap-gutter-xs py-2.5 px-gutter-md rounded-full bg-light-tertiary dark:bg-dark-tertiary text-light-on-tertiary dark:text-dark-on-tertiary font-label text-label-lg transition-transform duration-state-change active:scale-[0.98]">
+            <span class="material-symbols-outlined text-title-md">check</span>
+            <span data-design-text-token="label-lg">Complete</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Dedicated Charity / Sadaqah Tracker -->
+      <section aria-label="Sadaqah Charity Tracker" class="rounded-xl bg-gradient-to-br from-light-surface-container/80 to-light-secondary-container/20 dark:from-dark-surface-container/80 dark:to-dark-secondary-container/20 backdrop-blur-xl border border-light-secondary/35 dark:border-dark-secondary/35 p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Sadaqah Tracker</h2>
+            <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Monthly Ramadan giving goal</p>
+          </div>
+          <p id="sadaqah-amount" class="font-mono text-mono-lg text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-lg">$340</p>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <div class="w-full h-2.5 rounded-full bg-light-surface-container-highest/70 dark:bg-dark-surface-container-highest/70 overflow-hidden">
+            <div id="sadaqah-bar" class="h-full rounded-full bg-gradient-to-r from-light-tertiary to-light-secondary dark:from-dark-tertiary dark:to-dark-secondary transition-all duration-ring-progress" style="width: 68%"></div>
+          </div>
+          <div class="flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            <span id="sadaqah-pct">68% of $500 goal</span>
+            <span>14-day streak</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-xs">
+          <button type="button" onclick="giveSadaqah(10)" class="py-2 rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-secondary/35 dark:border-dark-secondary/35 font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums">+$10 Iftar</button>
+          <button type="button" onclick="giveSadaqah(25)" class="py-2 rounded-full bg-light-surface-container-high/80 dark:bg-dark-surface-container-high/80 border border-light-secondary/35 dark:border-dark-secondary/35 font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums">+$25 Masjid</button>
+          <button type="button" onclick="giveSadaqah(50)" class="py-2 rounded-full bg-light-secondary dark:bg-dark-secondary font-mono text-mono-sm text-light-on-secondary dark:text-dark-on-secondary tabular-nums">+$50 Orphan</button>
+        </div>
+      </section>
+
+      <!-- 4. Community Reflection Space -->
+      <section aria-label="Community Reflection Space" class="rounded-xl bg-light-surface-container/75 dark:bg-dark-surface-container/75 backdrop-blur-xl border border-light-outline-variant/35 dark:border-dark-outline-variant/35 p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Community Reflections</h2>
+          <a href="../reflections/Reflections.html" class="font-label text-label-sm text-light-tertiary dark:text-dark-tertiary">Journal</a>
+        </div>
+
+        <form onsubmit="postCommunityReflection(event)" class="flex items-center gap-gutter-xs">
+          <input id="comm-reflect-input" type="text" required placeholder="Share a gratitude or dua with your circle..." class="flex-1 px-3 py-2 rounded-full bg-light-surface-container-lowest/70 dark:bg-dark-surface-container-lowest/70 border border-light-outline-variant/40 dark:border-dark-outline-variant/40 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-dark-secondary focus:ring-0">
+          <button type="submit" aria-label="Post reflection" class="w-10 h-10 shrink-0 rounded-full bg-light-tertiary dark:bg-dark-tertiary text-light-on-tertiary dark:text-dark-on-tertiary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md">send</span>
+          </button>
+        </form>
+
+        <div id="comm-reflect-feed" class="flex flex-col gap-gutter-sm">
+          <article class="rounded-lg bg-light-surface-container-low/70 dark:bg-dark-surface-container-low/70 border border-light-outline-variant/25 dark:border-dark-outline-variant/25 p-gutter-sm flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBvZmCClzmS2fSV0R8a1sFEXkPQmFG1ppIkzcw23XnnA0W3_wlRwbGAe3AfocCk1WZ3Yy3ftVcRz4I_SDbMBDPD8lNbUZxxE5GlRV-k7pNu_95s2_KADakwsou-5DotJ4z-uIM4FGGnyt1ZY6ZH7Nky1hPVBfGsGp3qV0LEb0H6-_SvEiosNqXPUULLWyw3DEu4DmB8Pwfzxv7gLC8HpMyBtrBKZTRMAZSI1Ta3wsAh6EwXG5j5NQ" alt="Amina K." class="w-7 h-7 rounded-full object-cover ring-1 ring-light-tertiary dark:ring-dark-tertiary">
+                <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Amina K.</span>
+              </div>
+              <button type="button" onclick="ameenReflection(this)" class="px-2 py-0.5 rounded-full bg-light-tertiary-container/60 dark:bg-dark-tertiary-container/60 font-label text-label-sm text-light-tertiary dark:text-dark-tertiary tabular-nums">Ameen · 14</button>
+            </div>
+            <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">The quiet ten minutes before Fajr felt like a reset for the entire week.</p>
+          </article>
+
+          <article class="rounded-lg bg-light-surface-container-low/70 dark:bg-dark-surface-container-low/70 border border-light-outline-variant/25 dark:border-dark-outline-variant/25 p-gutter-sm flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-gutter-xs">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCjJkfdfXx-k7bPUJpMnKyj-KoDUrE3R9s1UF2DTrT4DAGOE_1wm2n1qDS4C9cDrIiCkHBAeQx6UBwcMCb28kzfclNPNHjbIrbYI9IhZn3o2K1z5fZiafWS8dhVR1y_23il84vbuxA2W2sd3tWnYys57mSaLr9l1yIAuD_GACkvbGQvM5L-tDc2yMyq6fkzD6I_lrQG0wdM1p8mNvtYiM69O7RG9TbID02lsZosr5FlGMZdP3iQjw" alt="Tariq M." class="w-7 h-7 rounded-full object-cover ring-1 ring-light-secondary dark:ring-dark-secondary">
+                <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Tariq M.</span>
+              </div>
+              <button type="button" onclick="ameenReflection(this)" class="px-2 py-0.5 rounded-full bg-light-tertiary-container/60 dark:bg-dark-tertiary-container/60 font-label text-label-sm text-light-tertiary dark:text-dark-tertiary tabular-nums">Ameen · 9</button>
+            </div>
+            <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">May Allah accept everyone&#39;s fasting and ease the hearts of our families.</p>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Shared Bottom Navigation Shell -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-40 bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-lowest/90 backdrop-blur-xl border-t border-light-outline-variant/30 dark:border-dark-outline-variant/30 px-gutter-sm py-2">
+      <ul class="grid grid-cols-5 gap-gutter-xs items-center">
+        <li>
+          <a href="../dashboard/Dashboard.html" aria-current="page" class="flex flex-col items-center gap-0.5 py-1 text-light-secondary dark:text-dark-secondary">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">brightness_4</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="../prayer-times/PrayerTimes.html" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-md">schedule</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Prayers</span>
+          </a>
+        </li>
+        <li>
+          <a href="../quran-tracker/QuranTracker.html" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-md">menu_book</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Quran</span>
+          </a>
+        </li>
+        <li>
+          <a href="../community/Community.html" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-md">groups</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Circle</span>
+          </a>
+        </li>
+        <li>
+          <a href="../reflections/Reflections.html" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-md">edit_note</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Reflect</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    let countdownMode = 'iftar';
+    let iftarSecs = 2 * 3600 + 14 * 60 + 38;
+    let suhoorSecs = 10 * 3600 + 44 * 60 + 12;
+
+    function renderCountdown() {
+      const s = countdownMode === 'iftar' ? iftarSecs : suhoorSecs;
+      const h = String(Math.floor(s / 3600)).padStart(2, '0');
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const sec = String(s % 60).padStart(2, '0');
+      document.getElementById('glass-countdown').textContent = `${h}:${m}:${sec}`;
+    }
+
+    function setCountdownMode(mode) {
+      countdownMode = mode;
+      const btnIftar = document.getElementById('btn-mode-iftar');
+      const btnSuhoor = document.getElementById('btn-mode-suhoor');
+      if (mode === 'iftar') {
+        btnIftar.className = 'px-2.5 py-1 rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-sm';
+        btnSuhoor.className = 'px-2.5 py-1 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm';
+        document.getElementById('countdown-title').textContent = 'Time until Maghrib';
+        document.getElementById('fast-window-progress').textContent = '83% of fast complete';
+      } else {
+        btnSuhoor.className = 'px-2.5 py-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm';
+        btnIftar.className = 'px-2.5 py-1 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm';
+        document.getElementById('countdown-title').textContent = 'Time until Suhoor ends';
+        document.getElementById('fast-window-progress').textContent = 'Next Suhoor · 5:08 AM';
+      }
+      renderCountdown();
+    }
+
+    function selectFastDay(day, suhoor, iftar, taraweeh) {
+      document.getElementById('fast-day-meta').textContent = `Day ${day} · Maghfirah Phase`;
+      document.getElementById('time-suhoor').textContent = suhoor;
+      document.getElementById('time-iftar').textContent = iftar;
+      document.getElementById('time-taraweeh').textContent = taraweeh;
+      document.querySelectorAll('.day-pill').forEach((p, idx) => {
+        const d = 13 + idx;
+        p.className = d === day
+          ? 'day-pill py-1.5 rounded-full bg-light-tertiary/20 dark:bg-dark-tertiary/20 border border-light-tertiary/50 dark:border-dark-tertiary/50 font-label text-label-sm text-light-tertiary dark:text-dark-tertiary'
+          : 'day-pill py-1.5 rounded-full bg-light-surface-container-lowest/50 dark:bg-dark-surface-container-lowest/50 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant';
+      });
+    }
+
+    setInterval(() => {
+      if (iftarSecs > 0) iftarSecs--;
+      if (suhoorSecs > 0) suhoorSecs--;
+      renderCountdown();
+    }, 1000);
+
+    const deeds = [
+      "Send a heartfelt dua message to a friend or elder you haven't checked in on this week.",
+      "Set aside water and dates for a neighbor or delivery driver before Maghrib.",
+      "Recite 100x Astaghfirullah in quiet stillness after Asr prayer.",
+      "Donate the cost of one meal toward a local community Iftar table.",
+      "Read one full page of Quran with translation and reflect on a single ayah."
+    ];
+    let deedIdx = 0;
+    let deedsDone = 4;
+
+    function generateDeed() {
+      deedIdx = (deedIdx + 1) % deeds.length;
+      document.getElementById('deed-prompt-text').textContent = deeds[deedIdx];
+    }
+
+    function completeDeed() {
+      deedsDone += 1;
+      document.getElementById('deeds-done-badge').textContent = `${deedsDone} done`;
+      generateDeed();
+    }
+
+    let sadaqahTotal = 340;
+    const sadaqahGoal = 500;
+    function giveSadaqah(amt) {
+      sadaqahTotal += amt;
+      const pct = Math.min(100, Math.round((sadaqahTotal / sadaqahGoal) * 100));
+      document.getElementById('sadaqah-amount').textContent = `$${sadaqahTotal}`;
+      document.getElementById('sadaqah-bar').style.width = `${pct}%`;
+      document.getElementById('sadaqah-pct').textContent = `${pct}% of $${sadaqahGoal} goal`;
+    }
+
+    function ameenReflection(btn) {
+      const n = parseInt(btn.textContent.replace(/\D/g, ''), 10) + 1;
+      btn.textContent = `Ameen · ${n}`;
+    }
+
+    function postCommunityReflection(e) {
+      e.preventDefault();
+      const input = document.getElementById('comm-reflect-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const feed = document.getElementById('comm-reflect-feed');
+      const card = document.createElement('article');
+      card.className = 'rounded-lg bg-light-surface-container-low/70 dark:bg-dark-surface-container-low/70 border border-light-tertiary/35 dark:border-dark-tertiary/35 p-gutter-sm flex flex-col gap-1.5';
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">You</span>
+          <span class="font-mono text-mono-sm text-light-tertiary dark:text-dark-tertiary">Just now</span>
+        </div>
+        <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty"></p>
+      `;
+      card.querySelector('p').textContent = text;
+      feed.prepend(card);
+      input.value = '';
+    }
+  </script>
+
+
+</body></html>

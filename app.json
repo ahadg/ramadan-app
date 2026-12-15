@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Noor",
+    "slug": "noor-ramadan",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.noor.ramadan",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Noor uses your location to calculate prayer, suhoor and iftar times where you are."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0D1227",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.noor.ramadan"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-font",
+      "expo-notifications",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Noor uses your location to calculate prayer, suhoor and iftar times where you are."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0D1227"
+        }
+      ],
+      "expo-asset"
+    ],
+    "scheme": "noor",
+    "backgroundColor": "#0D1227"
+  }
+}
