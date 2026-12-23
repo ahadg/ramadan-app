@@ -14,7 +14,7 @@ import { useQuranSetup } from '@/data/quranSetup';
 import { FINISH_NIGHTS, useRamadanKhatam } from '@/data/ramadanKhatam';
 import { JUZ, SURAHS, TOTAL_PAGES } from '@/data/quran';
 import { useToday } from '@/lib/today';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { colors, fonts, radius, space, gradients } from '@/theme/tokens';
 
 export default function QuranTab() {
   const { ramadan } = useToday(60000);
@@ -273,7 +273,7 @@ function KhatamHero({ k, inRamadan }: { k: ReturnType<typeof useRamadanKhatam>; 
   }
   return (
     <View style={styles.hero}>
-      <LinearGradient colors={['#7A4B12', '#4A2F6B', '#1A2150']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={gradients.khatam} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <Stars count={10} />
       {body}
     </View>

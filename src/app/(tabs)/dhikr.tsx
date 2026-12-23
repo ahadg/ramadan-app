@@ -6,7 +6,9 @@ import { useEffect, useRef } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { BreathingOrb } from '@/components/Ambient';
 import { Card, GhostButton, Icon, Pill, Ring, Row, Screen, SectionHeader, T } from '@/components/ui';
+import { ASHRAS } from '@/data/ashra';
 import { DHIKR, dhikrById } from '@/data/dhikr';
+import { PHASES, phaseOf } from '@/data/ramadan';
 import { useDevotion } from '@/data/DevotionContext';
 import { DUA_CATEGORIES } from '@/data/duas';
 import { dateKey, useToday } from '@/lib/today';
@@ -16,6 +18,9 @@ import { colors, radius, space } from '@/theme/tokens';
 export default function DhikrTab() {
   const { ramadan } = useToday(60000);
   const lastTen = ramadan.inRamadan && ramadan.day >= 20;
+  // In Ramadan, the dhikr for this ten (rahmah, maghfirah, najat) come first.
+  const ashra = ramadan.inRamadan ? ASHRAS[phaseOf(lastTen ? 21 : ramadan.day).id] : null;
+  const phase = ashra ? PHASES.find((p) => p.id === ashra.id)! : null;
   const { selected, select, tap, reset, byDay, total } = useDhikr();
   const d = dhikrById(selected);
   const count = byDay[dateKey()]?.[selected] ?? 0;
@@ -25,8 +30,8 @@ export default function DhikrTab() {
   const pop = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    if (lastTen && selected === 'subhanallah' && count === 0) select('afw');
-  }, [lastTen]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (ashra && selected === 'subhanallah' && count === 0) select(ashra.dhikr[0]);
+  }, [ashra?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onTap = () => {
     tap();
@@ -35,7 +40,9 @@ export default function DhikrTab() {
     Animated.spring(pop, { toValue: 1, friction: 4, tension: 200, useNativeDriver: true }).start();
   };
 
-  const presets = lastTen ? [...DHIKR].sort((a, b) => Number(!!b.lastTen) - Number(!!a.lastTen)) : DHIKR;
+  const rank = (id: string) => (ashra && ashra.dhikr.includes(id) ? ashra.dhikr.indexOf(id) : 99);
+  const presets = ashra ? [...DHIKR].sort((a, b) => rank(a.id) - rank(b.id)) : DHIKR;
+  const forTen = (id: string) => rank(id) < 99;
 
   return (
     <Screen>
@@ -43,13 +50,20 @@ export default function DhikrTab() {
         <T v="headlineLg">Dhikr</T>
         <Pill label={`${todayTotal(byDay).toLocaleString()} today · ${total.toLocaleString()} all`} tone="emerald" icon="fingerprint" />
       </Row>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/ashra')} style={({ pressed }) => [styles.tenBar, pressed && { opacity: 0.8 }]}>
+        <Icon name="star-crescent" size={18} color={colors.goldBright} />
+        <T v="bodySm" color={colors.text} style={{ flex: 1 }}>
+          {phase ? <>Gold ones are for the <T v="bodySm" color={colors.goldBright} style={{ fontWeight: '700' }}>{phase.title.toLowerCase()}</T>. See the duas of this ten</> : 'Dhikr and duas for each ten of Ramadan'}
+        </T>
+        <Icon name="chevron-right" size={18} color={colors.textMuted} />
+      </Pressable>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.margin }} contentContainerStyle={{ gap: 8, paddingHorizontal: space.margin }}>
         {presets.map((p) => {
           const on = p.id === selected;
           return (
-            <Pressable key={p.id} onPress={() => select(p.id)} style={[styles.preset, on && styles.presetOn, p.lastTen && lastTen && !on && { borderColor: colors.goldStroke }]}>
-              <T v="labelMd" color={on ? colors.onGold : p.lastTen && lastTen ? colors.goldBright : colors.text}>{p.latin.length > 22 ? `${p.latin.slice(0, 20)}…` : p.latin}</T>
+            <Pressable key={p.id} onPress={() => select(p.id)} style={[styles.preset, on && styles.presetOn, forTen(p.id) && !on && { borderColor: colors.goldStroke }]}>
+              <T v="labelMd" color={on ? colors.onGold : forTen(p.id) ? colors.goldBright : colors.text}>{p.latin.length > 22 ? `${p.latin.slice(0, 20)}…` : p.latin}</T>
             </Pressable>
           );
         })}
@@ -57,7 +71,7 @@ export default function DhikrTab() {
 
       {/* Counter */}
       <View style={styles.counter}>
-        <LinearGradient colors={['#0E4A39', '#151A2F', '#0D1227']} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={['#0F4A3C', '#24163C', '#1A0F2E']} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
         <T v="arabic" color={colors.emeraldBright} style={{ textAlign: 'center', fontSize: d.ar.length > 30 ? 22 : 30, lineHeight: d.ar.length > 30 ? 42 : 54 }}>{d.ar}</T>
         <T v="bodySm" color={colors.textMuted} style={{ textAlign: 'center' }}>{d.en} · {d.source}</T>
         <Pressable accessibilityRole="button" accessibilityLabel={`Count ${d.latin}, ${count} so far`} onPress={onTap} style={{ alignItems: 'center', marginVertical: 6 }}>
@@ -109,6 +123,7 @@ export default function DhikrTab() {
 
 const styles = StyleSheet.create({
   preset: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.full, borderWidth: 1, borderColor: colors.glassStrokeStrong, backgroundColor: colors.glass1 },
+  tenBar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.goldStroke, backgroundColor: colors.goldSoft },
   presetOn: { backgroundColor: colors.emeraldBright, borderColor: colors.emeraldBright },
   counter: { borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: colors.emeraldStroke, padding: space.md, gap: 6 },
   cat: { width: '48.5%', padding: 14, gap: 6, borderRadius: radius.lg, backgroundColor: colors.glass1, borderWidth: 1, borderColor: colors.glassStroke },

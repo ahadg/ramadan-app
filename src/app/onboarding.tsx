@@ -70,7 +70,7 @@ const PAGES: Page[] = [
       <Stage>
         <View style={{ position: 'absolute', top: -20, left: 18 }}><Lantern cord={46} size={34} /></View>
         <View style={{ position: 'absolute', top: -20, right: 22 }}><Lantern cord={24} size={40} delay={200} /></View>
-        <BreathingOrb colors={['rgba(255,213,107,0.35)', 'rgba(184,196,255,0.06)']} size={190} period={4500}>
+        <BreathingOrb colors={['rgba(255,213,107,0.35)', 'rgba(205,184,255,0.06)']} size={190} period={4500}>
           <LogoMark size={108} />
         </BreathingOrb>
       </Stage>
@@ -167,7 +167,7 @@ export default function Onboarding() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.void }}>
-      <LinearGradient colors={['#1A2150', colors.void, colors.void]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#3F1D5C', '#22123A', colors.void]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
       {/* Each page tints the sky a little: gold or emerald, cross-fading as you swipe. */}
       {PAGES.map((p, i) => (
         <Animated.View

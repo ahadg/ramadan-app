@@ -60,7 +60,7 @@ export default function CircleScreen() {
             <Legend color={colors.emeraldBright} label="Read" />
             <Legend color={colors.gold} label="Yours" />
             <Legend color={colors.goldSoft} border label="Taken" />
-            <Legend color="rgba(221,225,254,0.08)" label="Free" />
+            <Legend color="rgba(248,239,226,0.08)" label="Free" />
           </View>
           <View style={styles.grid}>
             {c.juz.map((j, i) => {

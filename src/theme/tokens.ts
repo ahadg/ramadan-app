@@ -1,55 +1,64 @@
 // Noor design tokens, from the Stitch "Noor — Ramadan Companion" design system
 // (../stitch_ramadan_spiritual_community_suite/noor_ramadan_companion_design_system.md).
-// Deep twilight indigo surfaces, glowing gold for sacred milestones, luminous
-// emerald for live streaks and community, moonlight periwinkle for calm emphasis.
+// "Lantern night" (2026-12-23): plum and aubergine dusk surfaces, warm amber
+// lantern gold for sacred milestones, emerald for live streaks and community,
+// soft lavender moonlight for calm emphasis, and warm cream text.
 // Key names match the Tariq app so shared components work in both.
 
 export const colors = {
-  void: '#080D21',
-  background: '#0D1227',
-  surface: '#151A2F',
-  surfaceHigh: '#24293F',
-  glass1: 'rgba(30, 32, 70, 0.62)',
-  glass2: 'rgba(40, 42, 86, 0.78)',
-  glassStroke: 'rgba(221, 225, 254, 0.08)',
-  glassStrokeStrong: 'rgba(221, 225, 254, 0.14)',
-  recessed: 'rgba(8, 13, 33, 0.6)',
+  void: '#120A1F',
+  background: '#1A0F2E',
+  surface: '#24163C',
+  surfaceHigh: '#33204F',
+  glass1: 'rgba(48, 28, 78, 0.6)',
+  glass2: 'rgba(62, 36, 96, 0.78)',
+  glassStroke: 'rgba(255, 226, 184, 0.09)',
+  glassStrokeStrong: 'rgba(255, 226, 184, 0.16)',
+  recessed: 'rgba(14, 7, 26, 0.6)',
 
-  gold: '#EEC14A',
-  goldBright: '#FFD56B',
-  goldDim: '#B38B12',
-  goldSoft: 'rgba(238, 193, 74, 0.14)',
-  goldStroke: 'rgba(238, 193, 74, 0.35)',
-  onGold: '#291D00',
+  gold: '#F6B94A',
+  goldBright: '#FFD480',
+  goldDim: '#C07F1C',
+  goldSoft: 'rgba(246, 185, 74, 0.15)',
+  goldStroke: 'rgba(246, 185, 74, 0.38)',
+  onGold: '#2B1500',
 
-  emerald: '#06B77F',
-  emeraldBright: '#4EDEA3',
-  emeraldSoft: 'rgba(78, 222, 163, 0.14)',
-  emeraldStroke: 'rgba(78, 222, 163, 0.38)',
+  emerald: '#10B981',
+  emeraldBright: '#5BE3AE',
+  emeraldSoft: 'rgba(91, 227, 174, 0.14)',
+  emeraldStroke: 'rgba(91, 227, 174, 0.38)',
 
-  moon: '#B8C4FF',
-  moonSoft: 'rgba(184, 196, 255, 0.14)',
-  moonStroke: 'rgba(184, 196, 255, 0.35)',
+  moon: '#CDB8FF',
+  moonSoft: 'rgba(205, 184, 255, 0.15)',
+  moonStroke: 'rgba(205, 184, 255, 0.36)',
 
-  rose: '#F9A8D4',
+  rose: '#F7A1C4',
   ember: '#FF8A7A',
   emberSoft: 'rgba(147, 0, 10, 0.35)',
   emberStroke: 'rgba(255, 180, 171, 0.3)',
 
-  text: '#DDE1FE',
-  textMuted: 'rgba(221, 225, 254, 0.66)',
-  textFaint: 'rgba(221, 225, 254, 0.4)',
-  sand: '#D3CBE0',
+  text: '#F8EFE2',
+  textMuted: 'rgba(248, 239, 226, 0.68)',
+  textFaint: 'rgba(248, 239, 226, 0.42)',
+  sand: '#E6D5C2',
 };
 
 /** Ramadan's three tens, each with its own accent. */
 export const phaseColors = {
-  rahmah: { main: '#B8C4FF', soft: 'rgba(184,196,255,0.14)', grad: ['#2B3670', '#151A2F'] as [string, string] },
-  maghfirah: { main: '#4EDEA3', soft: 'rgba(78,222,163,0.14)', grad: ['#0E4A39', '#151A2F'] as [string, string] },
-  najat: { main: '#EEC14A', soft: 'rgba(238,193,74,0.14)', grad: ['#5A4210', '#151A2F'] as [string, string] },
+  rahmah: { main: '#CDB8FF', soft: 'rgba(205,184,255,0.15)', grad: ['#3E2670', '#24163C'] as [string, string] },
+  maghfirah: { main: '#5BE3AE', soft: 'rgba(91,227,174,0.14)', grad: ['#0F4A3C', '#24163C'] as [string, string] },
+  najat: { main: '#F6B94A', soft: 'rgba(246,185,74,0.15)', grad: ['#5E3A10', '#24163C'] as [string, string] },
 };
 
-export const radius = { sm: 6, md: 12, lg: 16, xl: 24, full: 999 };
+/** Big gradient panels (home hero, profile, khatam): plum dusk lit by a lantern. */
+export const gradients = {
+  hero: ['#6B2F8A', '#40205F', '#1F1238'] as [string, string, string],
+  profile: ['#7A3384', '#40205F', '#163A4A'] as [string, string, string],
+  together: ['#0E7A64', '#124A47', '#2A1846'] as [string, string, string],
+  khatam: ['#8A5418', '#4E2860', '#1F1238'] as [string, string, string],
+};
+
+export const radius = { sm: 6, md: 12, lg: 18, xl: 26, full: 999 };
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, margin: 16 };
 

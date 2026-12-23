@@ -5,7 +5,7 @@ import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { Easing, FadeInDown, ReduceMotion, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, LinearGradient as SvgGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient as SvgGradient, Mask, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { fmtMinutes, fmtTime, useClockFormat } from '@/lib/timeFormat';
 import { colors, fonts, radius, space, type } from '@/theme/tokens';
 import { useTabBarInset } from './tabBarInset';
@@ -38,32 +38,54 @@ export function Icon({ name, size = 20, color = colors.text }: { name: IconName;
 
 /* ---------- Layout ---------- */
 
+/** An eight-pointed star (two squares), the girih motif, centred in a 64px tile. */
+const STAR = 'M32 14 L37.3 26.7 L50 32 L37.3 37.3 L32 50 L26.7 37.3 L14 32 L26.7 26.7 Z M19.3 19.3 L32 24.5 L44.7 19.3 L39.5 32 L44.7 44.7 L32 39.5 L19.3 44.7 L24.5 32 Z';
+
+/** Behind every screen: plum dusk, a lantern's warm light at the top, a little
+ *  emerald from the side, and a faint geometric star pattern that fades out. */
+export function Backdrop() {
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <LinearGradient colors={['#3F1D5C', '#2A1446', colors.background, colors.void]} locations={[0, 0.28, 0.62, 1]} style={StyleSheet.absoluteFill} />
+      <Svg style={StyleSheet.absoluteFill}>
+        <Defs>
+          <Pattern id="girih" width={64} height={64} patternUnits="userSpaceOnUse">
+            <Path d={STAR} fill="none" stroke="#FFD480" strokeWidth={0.8} strokeOpacity={0.5} />
+            <Circle cx={0} cy={0} r={1.4} fill="#FFD480" fillOpacity={0.5} />
+            <Circle cx={64} cy={64} r={1.4} fill="#FFD480" fillOpacity={0.5} />
+          </Pattern>
+          <SvgGradient id="girihFade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#fff" stopOpacity={1} />
+            <Stop offset="0.4" stopColor="#000" stopOpacity={1} />
+          </SvgGradient>
+          <Mask id="girihMask">
+            <Rect width="100%" height="100%" fill="url(#girihFade)" />
+          </Mask>
+          <RadialGradient id="glowLantern" cx="88%" cy="2%" rx="80%" ry="40%">
+            <Stop offset="0" stopColor="#F6B94A" stopOpacity={0.3} />
+            <Stop offset="0.5" stopColor="#E0708F" stopOpacity={0.1} />
+            <Stop offset="1" stopColor="#E0708F" stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id="glowEmerald" cx="0%" cy="46%" rx="70%" ry="34%">
+            <Stop offset="0" stopColor="#10B981" stopOpacity={0.16} />
+            <Stop offset="1" stopColor="#10B981" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#glowLantern)" />
+        <Rect width="100%" height="100%" fill="url(#glowEmerald)" />
+        <Rect width="100%" height="100%" fill="url(#girih)" opacity={0.16} mask="url(#girihMask)" />
+      </Svg>
+    </View>
+  );
+}
+
 export function Screen({ children, scroll = true, padded = true, transparent = false, fill = false }: { /** stretch short content to the bottom of the screen */ fill?: boolean; children: ReactNode; scroll?: boolean; padded?: boolean; /** let an animated background behind the screen show through */ transparent?: boolean }) {
   const insets = useSafeAreaInsets();
   const barInset = useTabBarInset();
   const content = padded ? { paddingHorizontal: space.margin, paddingBottom: space.xl + 16 + barInset } : undefined;
   return (
     <View style={{ flex: 1, backgroundColor: transparent ? 'transparent' : colors.void }}>
-      {transparent ? null : (
-        <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          <LinearGradient colors={['#2B1F66', '#16205A', colors.background, colors.void]} locations={[0, 0.3, 0.65, 1]} style={StyleSheet.absoluteFill} />
-          {/* soft coloured light, like lanterns behind the page */}
-          <Svg style={StyleSheet.absoluteFill}>
-            <Defs>
-              <RadialGradient id="glowTeal" cx="90%" cy="4%" rx="75%" ry="38%">
-                <Stop offset="0" stopColor="#2DD4BF" stopOpacity={0.26} />
-                <Stop offset="1" stopColor="#2DD4BF" stopOpacity={0} />
-              </RadialGradient>
-              <RadialGradient id="glowRose" cx="0%" cy="40%" rx="70%" ry="35%">
-                <Stop offset="0" stopColor="#EC4899" stopOpacity={0.18} />
-                <Stop offset="1" stopColor="#EC4899" stopOpacity={0} />
-              </RadialGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill="url(#glowTeal)" />
-            <Rect width="100%" height="100%" fill="url(#glowRose)" />
-          </Svg>
-        </View>
-      )}
+      {transparent ? null : <Backdrop />}
       {scroll ? (
         <ScrollView
           contentContainerStyle={[{ paddingTop: insets.top + 4, gap: space.md }, content, fill && { flexGrow: 1, paddingBottom: space.md + barInset }]}

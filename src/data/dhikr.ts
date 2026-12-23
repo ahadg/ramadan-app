@@ -10,6 +10,8 @@ export const DHIKR: DhikrPreset[] = [
   { id: 'salawat', ar: 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', latin: 'Allahumma salli ‘ala Muhammad', en: 'O Allah, send blessings on Muhammad', target: 100, source: 'Muslim 408' },
   { id: 'bihamdihi', ar: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', latin: 'SubhanAllahi wa bihamdihi', en: 'Glory and praise be to Allah', target: 100, source: 'Bukhari 6405' },
   { id: 'hawqala', ar: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', latin: 'La hawla wa la quwwata illa billah', en: 'No power or might except by Allah', target: 100, source: 'Bukhari 6384' },
+  { id: 'rabbighfir', ar: 'رَّبِّ اغْفِرْ وَارْحَمْ وَأَنتَ خَيْرُ الرَّاحِمِينَ', latin: 'Rabbighfir warham…', en: 'My Lord, forgive and have mercy, and You are the best of those who show mercy', target: 33, source: 'Al-Mu’minun 23:118' },
+  { id: 'tubalayya', ar: 'رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ', latin: 'Rabbighfir li wa tub ‘alayya…', en: 'My Lord, forgive me and accept my repentance; You are the Accepter of repentance, the Most Merciful', target: 100, source: 'Abu Dawud 1516' },
   { id: 'afw', ar: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي', latin: 'Allahumma innaka ‘afuwwun…', en: 'O Allah, You are Pardoning and love to pardon, so pardon me', target: 100, source: 'Tirmidhi 3513', lastTen: true },
 ];
 

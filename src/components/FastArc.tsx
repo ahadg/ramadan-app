@@ -25,7 +25,7 @@ export function FastArc({ progress, width = 300, height = 92 }: { progress: numb
           <Stop offset="1" stopColor="#FB923C" />
         </LinearGradient>
       </Defs>
-      <Path d={arc} stroke="rgba(221,225,254,0.12)" strokeWidth={3} strokeDasharray="2 6" strokeLinecap="round" fill="none" />
+      <Path d={arc} stroke="rgba(248,239,226,0.14)" strokeWidth={3} strokeDasharray="2 6" strokeLinecap="round" fill="none" />
       {p > 0 ? <Path d={arc} stroke="url(#fastArc)" strokeWidth={3} strokeLinecap="round" fill="none" strokeDasharray={`${len * p} ${len}`} /> : null}
       <Circle cx={sx} cy={sy} r={11} fill={colors.goldBright} opacity={0.18} />
       <Circle cx={sx} cy={sy} r={6} fill={p >= 1 ? '#FB923C' : colors.goldBright} />

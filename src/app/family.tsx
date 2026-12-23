@@ -65,7 +65,7 @@ function JuzStrip({ c }: { c: Circle }) {
             flex: 1,
             height: 10,
             borderRadius: 3,
-            backgroundColor: j.done ? colors.emeraldBright : j.by === ME ? colors.gold : j.by ? colors.goldSoft : 'rgba(221,225,254,0.08)',
+            backgroundColor: j.done ? colors.emeraldBright : j.by === ME ? colors.gold : j.by ? colors.goldSoft : 'rgba(248,239,226,0.08)',
             borderWidth: j.by && !j.done && j.by !== ME ? 1 : 0,
             borderColor: colors.goldStroke,
           }}

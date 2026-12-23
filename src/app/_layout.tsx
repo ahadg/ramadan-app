@@ -175,6 +175,8 @@ function AppTree({ signedIn, inside, seen, onShown }: { signedIn: boolean; insid
                   <Stack.Screen name="taraweeh" />
                   <Stack.Screen name="giving" />
                   <Stack.Screen name="qadr" options={{ animation: 'fade' }} />
+                  <Stack.Screen name="ashra" />
+                  <Stack.Screen name="fasting-faq" />
                   <Stack.Screen name="day/[n]" />
                   <Stack.Screen name="duas" />
                   <Stack.Screen name="family" />

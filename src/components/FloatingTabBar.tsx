@@ -1,6 +1,7 @@
 // Floating bottom bar: a frosted pill that hovers a little above the bottom of
-// the screen, icon and a small label, with a soft gold glow behind the active tab.
+// the screen, icon and a small label, with a glowing amber lantern pill behind the active tab.
 import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useRef } from 'react';
@@ -31,11 +32,13 @@ function Item({ focused, icon, label, badge, onPress, onLongPress }: { focused: 
       onLongPress={onLongPress}
       style={styles.item}
     >
-      <Animated.View style={[styles.glow, { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] }]} />
-      <Animated.View style={{ transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }] }}>
-        <Icon name={focused ? icon.filled : icon.outline} size={24} color={focused ? colors.goldBright : 'rgba(221,225,254,0.6)'} />
+      <Animated.View style={[styles.glow, { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] }]}>
+        <LinearGradient colors={[colors.goldBright, colors.gold]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: 27 }]} />
       </Animated.View>
-      <T v="labelXs" color={focused ? colors.goldBright : 'rgba(221,225,254,0.55)'} style={{ fontSize: 9, lineHeight: 12, letterSpacing: 0.3, textTransform: 'none', marginTop: 2, paddingHorizontal: 2, textAlign: 'center' }} numberOfLines={1}>{label}</T>
+      <Animated.View style={{ transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }] }}>
+        <Icon name={focused ? icon.filled : icon.outline} size={24} color={focused ? colors.onGold : colors.textMuted} />
+      </Animated.View>
+      <T v="labelXs" color={focused ? colors.onGold : colors.textMuted} style={{ fontSize: 9, lineHeight: 12, letterSpacing: 0.3, textTransform: 'none', marginTop: 2, paddingHorizontal: 2, textAlign: 'center' }} numberOfLines={1}>{label}</T>
       {badge ? (
         <View style={styles.badge}>
           <T v="labelXs" color="#fff" style={{ fontSize: 10, lineHeight: 13, letterSpacing: 0 }}>{badge > 9 ? '9+' : badge}</T>
@@ -52,7 +55,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ico
       <View style={styles.shadow}>
         <View style={styles.pill}>
           <BlurView intensity={Platform.OS === 'android' ? 0 : 40} tint="dark" style={StyleSheet.absoluteFill} />
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'android' ? 'rgba(13,18,39,0.97)' : 'rgba(13,18,39,0.72)' }]} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'android' ? 'rgba(26,15,46,0.97)' : 'rgba(26,15,46,0.74)' }]} />
           {state.routes.map((route, index) => {
             const focused = state.index === index;
             const { options } = descriptors[route.key];
@@ -100,10 +103,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 5,
     borderWidth: StyleSheet.hairlineWidth * 2,
-    borderColor: 'rgba(238,193,74,0.16)',
+    borderColor: 'rgba(246,185,74,0.22)',
   },
   item: { flex: 1, height: BAR_HEIGHT, alignItems: 'center', justifyContent: 'center' },
-  glow: { position: 'absolute', left: 3, right: 3, height: 54, borderRadius: 27, backgroundColor: 'rgba(238,193,74,0.14)', borderWidth: StyleSheet.hairlineWidth * 2, borderColor: 'rgba(238,193,74,0.22)' },
+  glow: { position: 'absolute', left: 3, right: 3, height: 54, borderRadius: 27, shadowColor: '#F6B94A', shadowOpacity: 0.6, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } },
   badge: {
     position: 'absolute',
     top: 9,

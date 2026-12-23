@@ -59,7 +59,7 @@ export default function Qadr() {
     <Screen>
       <AppHeader back subtitle="The last ten nights" />
       <View style={styles.hero}>
-        <LinearGradient colors={['#4A3A10', '#1E1B33', '#0D1227']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={['#5E3A10', '#2E1A44', '#1A0F2E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         <Stars count={30} />
         <T v="arabic" color={colors.goldBright} style={{ textAlign: 'center', fontSize: 30, lineHeight: 56 }}>لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ</T>
         <T v="quote" color={colors.text} style={{ textAlign: 'center' }}>“The Night of Decree is better than a thousand months.” Al-Qadr 97:3</T>

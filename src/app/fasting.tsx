@@ -1,5 +1,6 @@
 // Fasting: mark each day kept or missed, see the month, and keep track of the
 // fasts still to make up (from this Ramadan and from earlier ones).
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Switch, View } from 'react-native';
 import { NightGrid, Stepper } from '@/components/NightGrid';
@@ -35,6 +36,14 @@ export default function FastingScreen() {
   return (
     <Screen>
       <AppHeader back subtitle="Fasting" />
+      <Card onPress={() => router.push('/fasting-faq')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Icon name="help-circle-outline" size={24} color={colors.rose} />
+        <View style={{ flex: 1 }}>
+          <T v="headlineSm">Does this break my fast?</T>
+          <T v="bodySm" color={colors.textMuted}>Miswak, ghusl, travel, inhalers and more, with sources</T>
+        </View>
+        <Icon name="chevron-right" size={18} color={colors.textMuted} />
+      </Card>
 
       {r.inRamadan && day ? (
         <>

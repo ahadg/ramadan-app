@@ -24,7 +24,7 @@ import { useQada } from '@/data/qada';
 import { useToday } from '@/lib/today';
 import { useCircles } from '@/store/circles';
 import { useFastsOwed } from '@/store/fastQada';
-import { colors, radius, space } from '@/theme/tokens';
+import { colors, radius, space, gradients } from '@/theme/tokens';
 
 const SHARE_OPTIONS: { key: ShareKey; label: string; icon: IconName; color: string }[] = [
   { key: 'prayer', label: 'Prayer streak', icon: 'mosque', color: '#F5C869' },
@@ -56,7 +56,7 @@ function AccountCard() {
     ]);
   return (
     <View style={styles.hero}>
-      <LinearGradient colors={['#4A2F8F', '#26307A', '#0F5C63']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={gradients.profile} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <Pressable accessibilityRole="button" accessibilityLabel="Change profile picture" onPress={userId ? changePhoto : undefined} disabled={busy || !userId}>
         <MyAvatar size={92} />
         {userId ? (
@@ -97,10 +97,10 @@ function MyRamadan() {
   const taraweeh = days.filter((d) => d.deeds.taraweeh).length;
   const prayers = days.slice(0, upTo).reduce((n, d) => n + d.prayers.length, 0);
   const tiles: { icon: IconName; label: string; value: string; caption: string; colors: [string, string] }[] = [
-    { icon: 'food-off-outline', label: 'Fasts kept', value: String(fasts), caption: 'of 30', colors: ['#F7B733', '#B45309'] },
-    { icon: 'weather-night', label: 'Taraweeh', value: String(taraweeh), caption: 'nights', colors: ['#818CF8', '#4338CA'] },
+    { icon: 'food-off-outline', label: 'Fasts kept', value: String(fasts), caption: 'of 30', colors: ['#FFC14D', '#D9671E'] },
+    { icon: 'weather-night', label: 'Taraweeh', value: String(taraweeh), caption: 'nights', colors: ['#9F7AEA', '#5B2BB5'] },
     { icon: 'book-open-page-variant', label: 'Khatam', value: `${Math.round(k.progress * 100)}%`, caption: k.goal > 1 ? `${k.finished} of ${k.goal} done` : 'of the Quran', colors: ['#22D3EE', '#0E7490'] },
-    { icon: 'mosque', label: 'Prayers', value: String(prayers), caption: upTo ? `of ${upTo * 5}` : 'five a day', colors: ['#34D399', '#047857'] },
+    { icon: 'mosque', label: 'Prayers', value: String(prayers), caption: upTo ? `of ${upTo * 5}` : 'five a day', colors: ['#3FD9A0', '#0B7A5A'] },
   ];
   return (
     <View style={{ gap: 10 }}>
