@@ -5,7 +5,7 @@ import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { Easing, FadeInDown, ReduceMotion, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient as SvgGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { fmtMinutes, fmtTime, useClockFormat } from '@/lib/timeFormat';
 import { colors, fonts, radius, space, type } from '@/theme/tokens';
 import { useTabBarInset } from './tabBarInset';
@@ -45,11 +45,24 @@ export function Screen({ children, scroll = true, padded = true, transparent = f
   return (
     <View style={{ flex: 1, backgroundColor: transparent ? 'transparent' : colors.void }}>
       {transparent ? null : (
-        <LinearGradient
-          colors={['#1A2150', colors.background, colors.void]}
-          locations={[0, 0.45, 1]}
-          style={StyleSheet.absoluteFill}
-        />
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          <LinearGradient colors={['#2B1F66', '#16205A', colors.background, colors.void]} locations={[0, 0.3, 0.65, 1]} style={StyleSheet.absoluteFill} />
+          {/* soft coloured light, like lanterns behind the page */}
+          <Svg style={StyleSheet.absoluteFill}>
+            <Defs>
+              <RadialGradient id="glowTeal" cx="90%" cy="4%" rx="75%" ry="38%">
+                <Stop offset="0" stopColor="#2DD4BF" stopOpacity={0.26} />
+                <Stop offset="1" stopColor="#2DD4BF" stopOpacity={0} />
+              </RadialGradient>
+              <RadialGradient id="glowRose" cx="0%" cy="40%" rx="70%" ry="35%">
+                <Stop offset="0" stopColor="#EC4899" stopOpacity={0.18} />
+                <Stop offset="1" stopColor="#EC4899" stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#glowTeal)" />
+            <Rect width="100%" height="100%" fill="url(#glowRose)" />
+          </Svg>
+        </View>
       )}
       {scroll ? (
         <ScrollView

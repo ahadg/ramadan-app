@@ -2,6 +2,7 @@ import { AmiriQuran_400Regular } from '@expo-google-fonts/amiri-quran';
 import { Gelasio_400Regular_Italic, Gelasio_600SemiBold, Gelasio_700Bold } from '@expo-google-fonts/gelasio';
 import { Lato_400Regular, Lato_400Regular_Italic, Lato_700Bold, Lato_900Black } from '@expo-google-fonts/lato';
 import { RedHatMono_500Medium, RedHatMono_600SemiBold } from '@expo-google-fonts/red-hat-mono';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
@@ -27,11 +28,8 @@ import { startSync, useSync } from '@/server/sync';
 import { planReminders } from '@/store/reminders';
 import { colors } from '@/theme/tokens';
 
-// Keep the native splash up until the animated one has drawn its first frame (it hides it then).
+// Keep the native splash up until the app, or on the first launch the animated intro, can be shown.
 SplashScreen.preventAutoHideAsync().catch(() => {});
-
-// Once per launch, even if the root is built again.
-let introSeen = false;
 
 // Opening a reminder or alarm takes you to its screen (e.g. /azkar/morning, /tahajjud).
 function useNotificationRoutes(ready: boolean) {
@@ -82,6 +80,40 @@ function useHydrated(store: { persist: { hasHydrated: () => boolean; onFinishHyd
   return ready;
 }
 
+/** The animated intro plays on the first launch only, ever. `null` while the phone is still being asked. */
+const INTRO_KEY = 'noor.introSeen.v1';
+function useIntro() {
+  const [seen, setSeen] = useState<boolean | null>(null);
+  const [shown, setShown] = useState(false); // the first screen is drawn
+  useEffect(() => {
+    AsyncStorage.getItem(INTRO_KEY).then((v) => setSeen(v === '1')).catch(() => setSeen(true));
+    // Safety net: never leave the native splash stuck.
+    const id = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 4000);
+    return () => clearTimeout(id);
+  }, []);
+  // Later launches: the native splash opens straight into the app.
+  useEffect(() => {
+    if (seen && shown) SplashScreen.hideAsync().catch(() => {});
+  }, [seen, shown]);
+  const onShown = useCallback(() => setShown(true), []);
+  const finish = useCallback(() => {
+    AsyncStorage.setItem(INTRO_KEY, '1').catch(() => {});
+    setSeen(true);
+  }, []);
+  return { seen, finish, onShown };
+}
+
+/** Sits next to the navigator and reports once the first screen has been drawn, so the splash never opens onto an empty view. */
+function FirstFrame({ onShown }: { onShown: () => void }) {
+  useEffect(() => {
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(onShown);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [onShown]);
+  return null;
+}
+
 export default function RootLayout() {
   const [loaded] = useFonts({
     Lato_400Regular,
@@ -102,21 +134,20 @@ export default function RootLayout() {
   const inside = signedIn || guest;
   const ready = loaded && accountReady && onboardingReady;
   useNotificationRoutes(ready && inside);
-  const [intro, setIntro] = useState(!introSeen);
-  const hideIntro = useCallback(() => { introSeen = true; setIntro(false); }, []);
+  const intro = useIntro();
   // Saved data was replaced by a sync or another account: the providers read it again.
   const epoch = useSync((s) => s.epoch);
   useEffect(() => (accountReady && signedIn ? startSync() : undefined), [accountReady, signedIn]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: intro ? SPLASH_BG : colors.void }}>
-      {ready ? <AppTree key={epoch} signedIn={signedIn} inside={inside} seen={seen} /> : null}
-      {intro ? <AnimatedSplash ready={ready} onDone={hideIntro} /> : null}
+    <View style={{ flex: 1, backgroundColor: intro.seen && ready ? colors.void : SPLASH_BG }}>
+      {ready ? <AppTree key={epoch} signedIn={signedIn} inside={inside} seen={seen} onShown={intro.onShown} /> : null}
+      {intro.seen === false ? <AnimatedSplash ready={ready} onDone={intro.finish} /> : null}
     </View>
   );
 }
 
-function AppTree({ signedIn, inside, seen }: { signedIn: boolean; inside: boolean; seen: boolean }) {
+function AppTree({ signedIn, inside, seen, onShown }: { signedIn: boolean; inside: boolean; seen: boolean; onShown: () => void }) {
   const still = useReducedMotion();
   const userId = useAccount((a) => a.userId);
   // Nothing is sent for an account until the record on this phone is known to be theirs.
@@ -184,6 +215,7 @@ function AppTree({ signedIn, inside, seen }: { signedIn: boolean; inside: boolea
                   <Stack.Screen name="sign-in" />
                 </Stack.Protected>
               </Stack>
+              <FirstFrame onShown={onShown} />
             </TahajjudProvider>
           </DevotionProvider>
         </SocialProvider>

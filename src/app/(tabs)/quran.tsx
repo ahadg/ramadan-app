@@ -1,12 +1,12 @@
 // Quran: your Ramadan khatam (1–3 completions, adaptive daily portion), a juz
-// map of where you are, and every surah to open in the reader.
+// map that opens when tapped, and every surah to open in the reader. The
+// reciter is chosen in the settings (gear).
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { LayoutAnimation, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Stars } from '@/components/Ambient';
 import { ReaderSettingsSheet } from '@/components/ReaderSettings';
-import { ReciterRow } from '@/components/ReciterRow';
 import { Card, Chip, Enter, GhostButton, GoldButton, Icon, IconButton, Pill, ProgressBar, Ring, Row, Screen, SectionHeader, T } from '@/components/ui';
 import { useDevotion } from '@/data/DevotionContext';
 import { useHifz } from '@/data/hifz';
@@ -57,37 +57,17 @@ export default function QuranTab() {
         </Card>
       ) : null}
 
-      {/* Juz map */}
-      <SectionHeader title="Juz map" subtitle={`${JUZ.filter((j) => read >= (j.n < 30 ? JUZ[j.n].page - 1 : TOTAL_PAGES)).length} of 30 juz read`} />
-      <View style={styles.juzGrid}>
-        {JUZ.map((j) => {
-          const end = j.n < 30 ? JUZ[j.n].page - 1 : TOTAL_PAGES;
-          const done = read >= end;
-          const current = !!k.plan && !done && read + 1 >= j.page && read + 1 <= end;
-          return (
-            <Pressable
-              key={j.n}
-              accessibilityLabel={`Juz ${j.n}${done ? ', read' : current ? ', reading' : ''}`}
-              onPress={() => router.push({ pathname: '/quran/[surah]', params: { surah: String(j.surah), ayah: String(j.ayah) } })}
-              style={[styles.juz, done && { backgroundColor: colors.emeraldSoft, borderColor: colors.emeraldStroke }, current && { backgroundColor: colors.goldSoft, borderColor: colors.gold }]}
-            >
-              <T v="monoSm" color={done ? colors.emeraldBright : current ? colors.goldBright : colors.textMuted} style={{ fontSize: 13 }}>{j.n}</T>
-            </Pressable>
-          );
-        })}
-      </View>
+      <JuzMap read={read} reading={!!k.plan} />
 
-      {/* Group khatam teaser */}
-      <Card variant="emerald" onPress={() => router.push('/family')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Icon name="account-group" size={26} color={colors.emeraldBright} />
+      {/* Together khatam */}
+      <Card variant="emerald" onPress={() => router.push('/family')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
+        <Icon name="account-group" size={24} color={colors.emeraldBright} />
         <View style={{ flex: 1 }}>
-          <T v="headlineSm">Finish the Quran together</T>
-          <T v="bodySm" color={colors.textMuted}>Split the 30 juz between the people at home.</T>
+          <T v="headlineSm">Together khatam</T>
+          <T v="bodySm" color={colors.textMuted}>Split the 30 juz with your family.</T>
         </View>
         <Icon name="chevron-right" size={20} color={colors.emeraldBright} />
       </Card>
-
-      <ReciterRow />
 
       {/* Index */}
       <Row style={{ justifyContent: 'space-between', marginTop: space.sm }}>
@@ -123,6 +103,48 @@ export default function QuranTab() {
         ))
       )}
     </Screen>
+  );
+}
+
+/** Where you are in the 30 juz: one line that opens into the full map. */
+function JuzMap({ read, reading }: { read: number; reading: boolean }) {
+  const [open, setOpen] = useState(false);
+  const doneCount = JUZ.filter((j) => read >= (j.n < 30 ? JUZ[j.n].page - 1 : TOTAL_PAGES)).length;
+  const now = JUZ.find((j) => read + 1 >= j.page && read + 1 <= (j.n < 30 ? JUZ[j.n].page - 1 : TOTAL_PAGES));
+  const toggle = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setOpen((o) => !o);
+  };
+  return (
+    <Card style={{ gap: 12, paddingVertical: 12 }}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`Juz map, ${doneCount} of 30 read`} onPress={toggle} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={styles.num}><Icon name="view-grid-outline" size={18} color={colors.gold} /></View>
+        <View style={{ flex: 1 }}>
+          <T v="headlineSm">Juz map</T>
+          <T v="bodySm" color={colors.textMuted}>{doneCount} of 30 read{reading && now ? ` · now in Juz ${now.n}` : ''}</T>
+        </View>
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={22} color={colors.gold} />
+      </Pressable>
+      {open ? (
+        <View style={styles.juzGrid}>
+          {JUZ.map((j) => {
+            const end = j.n < 30 ? JUZ[j.n].page - 1 : TOTAL_PAGES;
+            const done = read >= end;
+            const current = reading && !done && read + 1 >= j.page && read + 1 <= end;
+            return (
+              <Pressable
+                key={j.n}
+                accessibilityLabel={`Juz ${j.n}${done ? ', read' : current ? ', reading' : ''}`}
+                onPress={() => router.push({ pathname: '/quran/[surah]', params: { surah: String(j.surah), ayah: String(j.ayah) } })}
+                style={[styles.juz, done && { backgroundColor: colors.emeraldSoft, borderColor: colors.emeraldStroke }, current && { backgroundColor: colors.goldSoft, borderColor: colors.gold }]}
+              >
+                <T v="monoSm" color={done ? colors.emeraldBright : current ? colors.goldBright : colors.textMuted} style={{ fontSize: 13 }}>{j.n}</T>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+    </Card>
   );
 }
 
@@ -251,7 +273,7 @@ function KhatamHero({ k, inRamadan }: { k: ReturnType<typeof useRamadanKhatam>; 
   }
   return (
     <View style={styles.hero}>
-      <LinearGradient colors={['#4A3A10', '#1E1B33', '#0D1227']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#7A4B12', '#4A2F6B', '#1A2150']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <Stars count={10} />
       {body}
     </View>
@@ -266,7 +288,7 @@ function ramadanJuzTag(n: number) {
 const styles = StyleSheet.create({
   hero: { borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: colors.goldStroke, padding: space.md, gap: 12 },
   juzGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  juz: { width: '14.8%', aspectRatio: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.glass1, borderWidth: 1, borderColor: colors.glassStroke },
+  juz: { width: '14.6%', height: 42, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.glass1, borderWidth: 1, borderColor: colors.glassStroke },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 44, borderRadius: radius.full, backgroundColor: colors.glass1, borderWidth: 1, borderColor: colors.glassStrokeStrong },
   searchInput: { flex: 1, color: colors.text, fontFamily: fonts.regular, fontSize: 15 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.glassStroke },

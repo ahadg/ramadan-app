@@ -1,15 +1,15 @@
-// Sign in to Tariq. Everyone signs in before using the app; this is the only
-// screen a signed-out user can open (see the Stack.Protected groups in _layout).
+// Sign in to Noor, with a Tariq account. Guests can skip it (see the guards in _layout).
 // Once signed in, the app keeps working offline with the saved session.
 //
-// Email and password works now. Apple and Google are listed but not switched
-// on yet; each calls its own method on useAccount (appleSignIn, googleSignIn),
-// and the rest of the app doesn't change. Development builds also get a Test login.
-import { useState } from 'react';
-import { Platform, Pressable, TextInput, View } from 'react-native';
+// Noor uses Tariq's server, so a Tariq account works here too. Email and
+// password, with a 6-digit code by email to prove the address of a new account
+// or to choose a new password (the same flow as the Tariq app). Apple and Google
+// are listed but not switched on yet. Development builds also get a Test login.
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, TextInput, type TextInputProps, View } from 'react-native';
 import { Card, GhostButton, GoldButton, Icon, type IconName, Row, Screen, T } from '@/components/ui';
 import { LogoMark } from '@/components/Logo';
-import { apiBase } from '@/server/api';
+import { ApiError, apiBase } from '@/server/api';
 import { useAccount } from '@/server/account';
 import { useOnboarding } from '@/data/onboarding';
 import { colors, fonts, radius } from '@/theme/tokens';
@@ -34,72 +34,149 @@ function ProviderButton({ icon, label, onPress, soon }: { icon: IconName; label:
 
 const fieldStyle = { color: colors.text, fontFamily: fonts.semibold, fontSize: 16, paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.glassStrokeStrong, backgroundColor: colors.glass1 } as const;
 
-/** Sign in, or create an account, with email and password. */
+const Field = ({ style, ...p }: TextInputProps) => <TextInput placeholderTextColor={colors.textFaint} autoCapitalize="none" autoCorrect={false} {...p} style={[fieldStyle, style]} />;
+
+/** Password box with an eye to show what was typed. `fresh` is for choosing a new one. */
+function PasswordField({ fresh, ...p }: TextInputProps & { fresh?: boolean }) {
+  const [show, setShow] = useState(false);
+  return (
+    <View style={{ justifyContent: 'center' }}>
+      <Field accessibilityLabel="Password" secureTextEntry={!show} autoComplete={fresh ? 'new-password' : 'current-password'} textContentType={fresh ? 'newPassword' : 'password'} {...p} style={{ paddingRight: 48 }} />
+      <Pressable accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'} onPress={() => setShow(!show)} hitSlop={8} style={{ position: 'absolute', right: 14 }}>
+        <Icon name={show ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.textMuted} />
+      </Pressable>
+    </View>
+  );
+}
+
+const TextLink = ({ before, label, onPress, disabled }: { before?: string; label: string; onPress: () => void; disabled?: boolean }) => (
+  <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} hitSlop={6} style={{ alignSelf: 'center', paddingVertical: 4 }}>
+    <T v="bodySm" color={colors.textMuted}>
+      {before}
+      <T v="bodySm" color={disabled ? colors.textFaint : colors.gold} style={{ fontFamily: fonts.semibold }}>{label}</T>
+    </T>
+  </Pressable>
+);
+
+type Mode = 'signin' | 'signup' | 'forgot';
+/** The server lets you ask for another code after this many seconds. */
+const RESEND_AFTER = 45;
+
+/** Sign in, create an account, or choose a new password. The last two end with an emailed code. */
 function EmailForm({ startMode = 'signin' }: { startMode?: 'signin' | 'signup' }) {
-  const { emailSignIn, emailSignUp } = useAccount();
-  const [mode, setMode] = useState<'signin' | 'signup'>(startMode);
+  const { emailSignIn, emailSignUp, resetPassword, sendCode } = useAccount();
+  const [mode, setMode] = useState<Mode>(startMode);
+  /** True once a code is on its way: the form then asks for it. */
+  const [sent, setSent] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [show, setShow] = useState(false);
+  const [code, setCode] = useState('');
+  const [wait, setWait] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const signup = mode === 'signup';
+  const address = email.trim();
 
-  const go = async () => {
-    const e = email.trim();
-    if (signup && !name.trim()) return setErr('Type your name.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return setErr('Type a valid email address.');
-    if (signup && password.length < 8) return setErr('Use at least 8 characters for your password.');
-    if (!password) return setErr('Type your password.');
+  useEffect(() => {
+    if (!wait) return;
+    const t = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+
+  const run = async (work: () => Promise<void>) => {
+    if (busy) return;
     setBusy(true);
     setErr(null);
     try {
-      if (signup) await emailSignUp(e, password, name);
-      else await emailSignIn(e, password); // the app opens on its own once signed in
+      await work();
     } catch (x) {
       setErr(errText(x));
+      // A code that is used up or cancelled can be replaced at once.
+      if (x instanceof ApiError && x.code === 'CODE_EXPIRED') {
+        setCode('');
+        setWait(0);
+      }
     } finally {
       setBusy(false);
     }
   };
-  const switchMode = () => {
-    setMode(signup ? 'signin' : 'signup');
+  const go = (next: Mode) => {
+    setMode(next);
+    setSent(false);
+    setCode('');
     setErr(null);
+    if (mode === 'forgot' || next === 'forgot') setPassword('');
+  };
+  const askCode = () =>
+    run(async () => {
+      await sendCode(mode === 'signup' ? 'signup' : 'reset', address);
+      setCode('');
+      setSent(true);
+      setWait(RESEND_AFTER);
+    });
+
+  const start = () => {
+    if (mode === 'signup' && !name.trim()) return setErr('Type your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return setErr('Type a valid email address.');
+    if (mode === 'signup' && password.length < 8) return setErr('Use at least 8 characters for your password.');
+    if (mode === 'signin' && !password) return setErr('Type your password.');
+    if (mode === 'signin') return run(() => emailSignIn(address, password)); // the app opens on its own once signed in
+    askCode();
+  };
+  const finish = () => {
+    if (code.length !== 6) return setErr('Type the 6-digit code from the email.');
+    if (password.length < 8) return setErr('Use at least 8 characters for your password.');
+    run(() => (mode === 'signup' ? emailSignUp(address, code, password, name) : resetPassword(address, code, password)));
   };
 
+  if (sent) {
+    return (
+      <Card variant="raised" style={{ gap: 10 }}>
+        <T v="headlineSm">Check your email</T>
+        <T v="bodySm" color={colors.textMuted}>
+          {mode === 'signup' ? 'We sent a 6-digit code to ' : 'If there is an account for this address, we sent a 6-digit code to '}
+          <T v="bodySm" style={{ fontFamily: fonts.semibold }}>{address}</T>. It works for 10 minutes. Look in spam if you don’t see it.
+        </T>
+        <Field
+          key="code"
+          accessibilityLabel="6-digit code"
+          value={code}
+          onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))}
+          placeholder="000000"
+          keyboardType="number-pad"
+          textContentType="oneTimeCode"
+          autoComplete="one-time-code"
+          autoFocus
+          style={{ fontSize: 26, letterSpacing: 10, textAlign: 'center' }}
+        />
+        {mode === 'forgot' ? <PasswordField fresh value={password} onChangeText={setPassword} placeholder="New password (8 or more characters)" onSubmitEditing={finish} /> : null}
+        {err ? <T v="bodySm" color={colors.ember}>{err}</T> : null}
+        <GoldButton label={busy ? 'One moment…' : mode === 'signup' ? 'Create account' : 'Save password and sign in'} icon="check" onPress={finish} disabled={busy} />
+        <TextLink before="No email? " label={wait ? `Send again in ${wait}s` : 'Send a new code'} onPress={askCode} disabled={busy || wait > 0} />
+        <TextLink label="Change email address" onPress={() => go(mode)} disabled={busy} />
+      </Card>
+    );
+  }
+
+  const title = { signin: 'Sign in with email', signup: 'Create your account', forgot: 'Choose a new password' }[mode];
+  const action = { signin: 'Sign in', signup: 'Continue', forgot: 'Email me a code' }[mode];
   return (
     <Card variant="raised" style={{ gap: 10 }}>
-      <T v="headlineSm">{signup ? 'Create your account' : 'Sign in with email'}</T>
-      {signup ? <TextInput accessibilityLabel="Your name" value={name} onChangeText={setName} placeholder="Your name" placeholderTextColor={colors.textFaint} autoCapitalize="words" autoComplete="name" textContentType="name" style={fieldStyle} /> : null}
-      <TextInput accessibilityLabel="Email" value={email} onChangeText={setEmail} placeholder="Email" placeholderTextColor={colors.textFaint} autoCapitalize="none" autoCorrect={false} autoComplete="email" keyboardType="email-address" textContentType={signup ? 'username' : 'emailAddress'} style={fieldStyle} />
-      <View style={{ justifyContent: 'center' }}>
-        <TextInput
-          accessibilityLabel="Password"
-          value={password}
-          onChangeText={setPassword}
-          placeholder={signup ? 'Password (8 or more characters)' : 'Password'}
-          placeholderTextColor={colors.textFaint}
-          secureTextEntry={!show}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete={signup ? 'new-password' : 'current-password'}
-          textContentType={signup ? 'newPassword' : 'password'}
-          onSubmitEditing={go}
-          style={{ ...fieldStyle, paddingRight: 48 }}
-        />
-        <Pressable accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'} onPress={() => setShow(!show)} hitSlop={8} style={{ position: 'absolute', right: 14 }}>
-          <Icon name={show ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.textMuted} />
-        </Pressable>
-      </View>
+      <T v="headlineSm">{title}</T>
+      {mode === 'forgot' ? <T v="bodySm" color={colors.textMuted}>Type the email address of your account and we’ll send you a code.</T> : null}
+      {mode === 'signup' ? <Field key="name" accessibilityLabel="Your name" value={name} onChangeText={setName} placeholder="Your name" autoCapitalize="words" autoComplete="name" textContentType="name" /> : null}
+      <Field accessibilityLabel="Email" value={email} onChangeText={setEmail} placeholder="Email" autoComplete="email" keyboardType="email-address" textContentType={mode === 'signup' ? 'username' : 'emailAddress'} />
+      {mode === 'forgot' ? null : (
+        <PasswordField key={mode} fresh={mode === 'signup'} value={password} onChangeText={setPassword} placeholder={mode === 'signup' ? 'Password (8 or more characters)' : 'Password'} onSubmitEditing={start} />
+      )}
       {err ? <T v="bodySm" color={colors.ember}>{err}</T> : null}
-      <GoldButton label={busy ? (signup ? 'Creating account…' : 'Signing in…') : signup ? 'Create account' : 'Sign in'} icon={signup ? 'account-plus-outline' : 'login'} onPress={go} disabled={busy} />
-      <Pressable accessibilityRole="button" onPress={switchMode} style={{ alignSelf: 'center', paddingVertical: 4 }}>
-        <T v="bodySm" color={colors.textMuted}>
-          {signup ? 'Already have an account? ' : 'New here? '}
-          <T v="bodySm" color={colors.gold} style={{ fontFamily: fonts.semibold }}>{signup ? 'Sign in' : 'Create an account'}</T>
-        </T>
-      </Pressable>
+      <GoldButton label={busy ? 'One moment…' : action} icon={mode === 'signin' ? 'login' : mode === 'signup' ? 'arrow-right' : 'email-outline'} onPress={start} disabled={busy} />
+      {mode === 'signin' ? <TextLink label="Forgot your password?" onPress={() => go('forgot')} disabled={busy} /> : null}
+      {mode === 'signin' ? (
+        <TextLink before="New here? " label="Create an account" onPress={() => go('signup')} disabled={busy} />
+      ) : (
+        <TextLink before={mode === 'signup' ? 'Already have an account? ' : undefined} label={mode === 'signup' ? 'Sign in' : 'Back to sign in'} onPress={() => go('signin')} disabled={busy} />
+      )}
     </Card>
   );
 }

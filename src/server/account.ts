@@ -35,10 +35,13 @@ type Actions = {
   appleSignIn: (identityToken: string, name?: string) => Promise<void>;
   /** idToken from Google Sign-In. */
   googleSignIn: (idToken: string, name?: string) => Promise<void>;
-  /** New account with email and password (8+ characters). */
-  emailSignUp: (email: string, password: string, name: string) => Promise<void>;
+  /** Emails a 6-digit code: to prove the address of a new account, or to choose a new password. */
+  sendCode: (kind: 'signup' | 'reset', email: string) => Promise<void>;
+  /** New account with email and password (8+ characters) and the emailed code. */
+  emailSignUp: (email: string, code: string, password: string, name: string) => Promise<void>;
+  /** New password with the emailed code; signs in here and out everywhere else. */
+  resetPassword: (email: string, code: string, password: string) => Promise<void>;
   emailSignIn: (email: string, password: string) => Promise<void>;
-  // Email code (OTP) sign-in can go here later, as its own method that ends in `finish`.
   /** Asks the server whether this account has Tariq+. */
   refreshPlus: () => Promise<void>;
   /** Uploads a profile picture (base64 JPEG, already cropped and resized; see lib/avatarPicker). */
@@ -112,8 +115,14 @@ export const useAccount = create<State & Actions>()(
         googleSignIn: async (idToken, name) => {
           await finish(await api<SignInResult>('/auth/google', { method: 'POST', auth: false, body: { idToken, deviceName } }), 'google', name);
         },
-        emailSignUp: async (email, password, name) => {
-          const r = await api<SignInResult>('/auth/email/signup', { method: 'POST', auth: false, body: { email: email.trim(), password, name: name.trim() || undefined, deviceName } });
+        sendCode: async (kind, email) => {
+          await api(`/auth/email/${kind}/code`, { method: 'POST', auth: false, body: { email: email.trim() } });
+        },
+        resetPassword: async (email, code, password) => {
+          await finish(await api<SignInResult>('/auth/email/reset', { method: 'POST', auth: false, body: { email: email.trim(), code, password, deviceName } }), 'email');
+        },
+        emailSignUp: async (email, code, password, name) => {
+          const r = await api<SignInResult>('/auth/email/signup', { method: 'POST', auth: false, body: { email: email.trim(), code, password, name: name.trim() || undefined, deviceName } });
           await finish(r, 'email', name);
         },
         emailSignIn: async (email, password) => {

@@ -1,16 +1,19 @@
 // Today. The Ramadan home: the moon and day of Ramadan, the fasting arc with
-// the iftar/suhoor countdown, today's prayers, tonight (odd nights of the last
-// ten), today's deeds, your khatam, and what today means.
+// the iftar/suhoor countdown, quick actions, the together khatam and your own,
+// today's prayers, tonight (odd nights of the last ten), today's deeds, and
+// what today means. Before Ramadan the same home is shown blurred and locked,
+// with the countdown on top.
+import { BlurTargetView, BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, type Href } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Stars } from '@/components/Ambient';
 import { FastArc } from '@/components/FastArc';
 import { Moon } from '@/components/Moon';
-import { MyAvatar } from '@/components/Avatar';
+import { Avatar, MyAvatar } from '@/components/Avatar';
 import { LivePill } from '@/components/LivePill';
-import { Card, Enter, GhostButton, GoldButton, Icon, IconButton, type IconName, Pill, ProgressBar, Ring, Row, Screen, SectionHeader, T } from '@/components/ui';
+import { Card, Enter, GhostButton, Icon, IconButton, type IconName, Pill, ProgressBar, Ring, Row, Screen, SectionHeader, T } from '@/components/ui';
 import { usePrayers } from '@/data/PrayerContext';
 import { duaOfDay } from '@/data/duas';
 import { LAST_TEN_NIGHT, QADR_DUA, SIGNIFICANCE, SUNNAH_OF_FASTING, deedsFor, isOddNight, phaseColor, phaseOf, themeOf, type DeedId } from '@/data/ramadan';
@@ -23,6 +26,7 @@ import { useRamadanKhatam } from '@/data/ramadanKhatam';
 import { useAccount } from '@/server/account';
 import { useUnreadCount } from '@/server/unread';
 import { useFastsOwed } from '@/store/fastQada';
+import { ME, circleProgress, useCircles } from '@/store/circles';
 import { useSettings } from '@/store/settings';
 import { colors, radius, space } from '@/theme/tokens';
 import { startLoop } from '@/lib/motion';
@@ -60,17 +64,19 @@ export default function TodayScreen() {
         </Row>
       </Row>
 
-      <Enter>{r.inRamadan ? <RamadanHero t={t} /> : <CountdownHero t={t} />}</Enter>
+      <Enter>{r.inRamadan ? <RamadanHero t={t} /> : <LockedRamadan t={t} />}</Enter>
 
-      <Enter index={1}><PrayerStrip t={t} /></Enter>
+      <Enter index={1}><QuickActions /></Enter>
 
-      {(r.inRamadan && r.tonight >= 20) ? <Enter index={2}><TonightCard night={r.tonight} /></Enter> : null}
+      <Enter index={2}><TogetherKhatam /></Enter>
 
-      {r.inRamadan ? <Enter index={2}><TodayDeeds t={t} /></Enter> : null}
+      <Enter index={3}><KhatamCard t={t} /></Enter>
 
-      <Enter index={3}><QuickActions /></Enter>
+      <Enter index={4}><PrayerStrip t={t} /></Enter>
 
-      <Enter index={4}><KhatamCard t={t} /></Enter>
+      {(r.inRamadan && r.tonight >= 20) ? <Enter index={5}><TonightCard night={r.tonight} /></Enter> : null}
+
+      {r.inRamadan ? <Enter index={5}><TodayDeeds t={t} /></Enter> : <Enter index={5}><GetReady t={t} /></Enter>}
 
       <LivePill />
 
@@ -89,7 +95,7 @@ function RamadanHero({ t }: { t: Today }) {
   const left = t.fast.at.getTime() - t.now.getTime();
   return (
     <View style={styles.hero} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      <LinearGradient colors={['#262F68', '#171D45', '#0D1227']} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={HERO_GRADIENT} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
       <Stars count={22} />
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <View style={{ gap: 6, flex: 1 }}>
@@ -166,45 +172,84 @@ function SunnahTicker({ kind }: { kind: 'suhoor' | 'iftar' }) {
   );
 }
 
-function CountdownHero({ t }: { t: Today }) {
+const HERO_GRADIENT = ['#4A2F8F', '#26307A', '#123A5C'] as const;
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** Before Ramadan: the Ramadan home itself, blurred and locked, with the countdown on top. */
+function LockedRamadan({ t }: { t: Today }) {
   const r = t.ramadan;
   const set = useSettings((s) => s.set);
-  const owed = useFastsOwed();
-  const weeks = Math.floor(r.daysUntil / 7);
+  const target = useRef<ComponentRef<typeof View>>(null);
+  // What the first day will look like, drawn behind the blur.
+  const peek: Today = { ...t, ramadan: { ...r, inRamadan: true, day: 1, tonight: 1, preview: false } };
+  const ms = Math.max(0, r.start.getTime() - t.now.getTime());
+  const days = Math.floor(ms / 86400000);
+  const hms = `${pad(Math.floor(ms / 3600000) % 24)}:${pad(Math.floor(ms / 60000) % 60)}:${pad(Math.floor(ms / 1000) % 60)}`;
+  const glow = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(Animated.sequence([Animated.timing(glow, { toValue: 1, duration: 1800, useNativeDriver: true }), Animated.timing(glow, { toValue: 0, duration: 1800, useNativeDriver: true })]));
+    startLoop(loop);
+    return () => loop.stop();
+  }, [glow]);
+
   return (
-    <View style={styles.hero}>
-      <LinearGradient colors={['#262F68', '#171D45', '#0D1227']} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
-      <Stars count={22} />
-      <Row style={{ justifyContent: 'space-between' }}>
-        <View style={{ flex: 1, gap: 4 }}>
-          <Pill label={`Ramadan ${r.year} AH`} tone="gold" icon="moon-waxing-crescent" />
-          <Row gap={6} style={{ alignItems: 'flex-end', marginTop: 6 }}>
-            <T v="monoLg" color={colors.goldBright} style={{ fontSize: 48, lineHeight: 52 }}>{r.daysUntil}</T>
-            <T v="bodyMd" color={colors.textMuted} style={{ marginBottom: 8 }}>days to go</T>
-          </Row>
-          <T v="bodySm" color={colors.textMuted}>
-            Expected {r.start.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}, depending on the moon.
-          </T>
+    <View style={styles.locked}>
+      <BlurTargetView ref={target} pointerEvents="none">
+        <RamadanHero t={peek} />
+      </BlurTargetView>
+      <BlurView blurTarget={target} intensity={Platform.OS === 'ios' ? 26 : 32} tint="dark" blurMethod="dimezisBlurViewSdk31Plus" style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(13,18,39,0.55)', 'rgba(13,18,39,0.25)', 'rgba(13,18,39,0.7)']} style={StyleSheet.absoluteFill} pointerEvents="none" />
+
+      <View style={styles.lockOverlay}>
+        <View style={{ alignItems: 'center', justifyContent: 'center', width: 84, height: 84, marginBottom: 2 }}>
+          <Animated.View style={[styles.lockGlow, { opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0.4] }), transform: [{ scale: glow.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }] }]} />
+          <View style={styles.lockBadge}>
+            <Icon name="lock" size={26} color={colors.onGold} />
+          </View>
         </View>
-        <Moon day={1} size={64} />
-      </Row>
-      <View style={{ gap: 8, marginTop: 12 }}>
-        <T v="labelXs" color={colors.gold}>Get ready{weeks ? ` · ${weeks} weeks` : ''}</T>
-        {[
-          { icon: 'calendar-check-outline' as const, text: owed.left ? `Make up your ${owed.left} missed fast${owed.left === 1 ? '' : 's'}` : 'Make up missed fasts before Ramadan', href: '/fasting' as const },
-          { icon: 'book-open-page-variant' as const, text: 'Start a few pages of Quran a day now', href: '/quran' as const },
-          { icon: 'account-group-outline' as const, text: 'Plan a family khatam', href: '/family' as const },
-        ].map((x) => (
-          <Pressable key={x.text} accessibilityRole="button" onPress={() => router.push(x.href)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5, opacity: pressed ? 0.6 : 1 })}>
-            <Icon name={x.icon} size={18} color={colors.emeraldBright} />
+        <T v="labelXs" color={colors.goldBright}>Ramadan {r.year} AH · waiting for the moon</T>
+        <Row gap={8} style={{ alignItems: 'flex-end' }}>
+          <T v="monoLg" color={colors.text} style={{ fontSize: 56, lineHeight: 60 }}>{days}</T>
+          <T v="headlineMd" color={colors.textMuted} style={{ marginBottom: 8 }}>{days === 1 ? 'day left' : 'days left'}</T>
+        </Row>
+        <View style={styles.clock}>
+          <Icon name="timer-sand" size={14} color={colors.goldBright} />
+          <T v="monoSm" color={colors.goldBright} style={{ fontSize: 15, lineHeight: 20, fontVariant: ['tabular-nums'] }}>{hms}</T>
+        </View>
+        <T v="bodySm" color={colors.textMuted} style={{ textAlign: 'center' }}>
+          Expected {r.start.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, depending on the moon.
+        </T>
+        <GhostButton label="Peek at a Ramadan day" icon="eye-outline" tone="gold" onPress={() => set({ previewDay: 1 })} />
+      </View>
+    </View>
+  );
+}
+
+/** What to do in the weeks before Ramadan. */
+function GetReady({ t }: { t: Today }) {
+  const owed = useFastsOwed();
+  const weeks = Math.floor(t.ramadan.daysUntil / 7);
+  const items = [
+    { icon: 'calendar-check-outline' as const, color: '#FDBA74', text: owed.left ? `Make up your ${owed.left} missed fast${owed.left === 1 ? '' : 's'}` : 'Make up missed fasts', href: '/fasting' as const },
+    { icon: 'book-open-page-variant' as const, color: '#7DD3FC', text: 'Read a few pages of Quran a day now', href: '/quran' as const },
+    { icon: 'account-group-outline' as const, color: '#6EE7B7', text: 'Plan a together khatam', href: '/family' as const },
+    { icon: 'alarm' as const, color: '#C4B5FD', text: 'Set your suhoor alarm', href: '/tahajjud?tab=alarms' as Href },
+  ];
+  return (
+    <View style={{ gap: 10 }}>
+      <SectionHeader title="Get ready" subtitle={weeks ? `${weeks} week${weeks === 1 ? '' : 's'} to prepare` : 'Almost here'} />
+      <Card style={{ gap: 2, paddingVertical: 6 }}>
+        {items.map((x) => (
+          <Pressable key={x.text} accessibilityRole="button" onPress={() => router.push(x.href)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, opacity: pressed ? 0.6 : 1 })}>
+            <View style={[styles.readyIcon, { backgroundColor: `${x.color}26` }]}>
+              <Icon name={x.icon} size={18} color={x.color} />
+            </View>
             <T v="bodyMd" style={{ flex: 1 }}>{x.text}</T>
             <Icon name="chevron-right" size={18} color={colors.textFaint} />
           </Pressable>
         ))}
-      </View>
-      <Row gap={8} style={{ marginTop: 14 }}>
-        <GoldButton label="Preview Ramadan" icon="eye-outline" onPress={() => set({ previewDay: 21 })} style={{ flex: 1 }} />
-      </Row>
+      </Card>
     </View>
   );
 }
@@ -331,31 +376,92 @@ function TodayDeeds({ t }: { t: Today }) {
 
 /* ---------- Quick actions ---------- */
 
-const ACTIONS: { icon: IconName; label: string; href: Href; color: string }[] = [
-  { icon: 'food-off-outline', label: 'Fasting', href: '/fasting', color: '#EEC14A' },
-  { icon: 'weather-night', label: 'Taraweeh', href: '/taraweeh', color: '#B8C4FF' },
-  { icon: 'star-crescent', label: 'Last ten', href: '/qadr', color: '#FFD56B' },
-  { icon: 'hand-coin-outline', label: 'Giving', href: '/giving', color: '#4EDEA3' },
-  { icon: 'alarm', label: 'Suhoor', href: '/tahajjud?tab=alarms' as Href, color: '#FDBA74' },
-  { icon: 'hands-pray', label: 'Duas', href: '/duas', color: '#F9A8D4' },
-  { icon: 'compass-outline', label: 'Qibla', href: '/qibla', color: '#67E8F9' },
-  { icon: 'calendar-month-outline', label: 'Calendar', href: '/calendar', color: '#C4B5FD' },
+const ACTIONS: { icon: IconName; label: string; href: Href; colors: [string, string] }[] = [
+  { icon: 'food-off-outline', label: 'Fasting', href: '/fasting', colors: ['#F7B733', '#C2571A'] },
+  { icon: 'weather-night', label: 'Taraweeh', href: '/taraweeh', colors: ['#7F7FD5', '#4338CA'] },
+  { icon: 'star-crescent', label: 'Last ten', href: '/qadr', colors: ['#F59E0B', '#9D174D'] },
+  { icon: 'hand-coin-outline', label: 'Giving', href: '/giving', colors: ['#34D399', '#047857'] },
+  { icon: 'alarm', label: 'Suhoor', href: '/tahajjud?tab=alarms' as Href, colors: ['#FB923C', '#B45309'] },
+  { icon: 'hands-pray', label: 'Duas', href: '/duas', colors: ['#F472B6', '#9D174D'] },
+  { icon: 'compass-outline', label: 'Qibla', href: '/qibla', colors: ['#22D3EE', '#0E7490'] },
+  { icon: 'calendar-month-outline', label: 'Calendar', href: '/calendar', colors: ['#A78BFA', '#6D28D9'] },
 ];
 
 function QuickActions() {
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 }}>
       {ACTIONS.map((a) => (
-        <Pressable key={a.label} accessibilityRole="button" onPress={() => router.push(a.href)} style={({ pressed }) => [{ width: '22%', flexGrow: 1 }, pressed && { transform: [{ scale: 0.95 }] }]}>
-          <View style={styles.action}>
-            <View style={[styles.actionIcon, { backgroundColor: `${a.color}22` }]}>
-              <Icon name={a.icon} size={22} color={a.color} />
-            </View>
-            <T v="labelMd" style={{ fontSize: 12 }}>{a.label}</T>
-          </View>
+        <Pressable key={a.label} accessibilityRole="button" accessibilityLabel={a.label} onPress={() => router.push(a.href)} style={({ pressed }) => [{ width: '25%', alignItems: 'center', gap: 6 }, pressed && { transform: [{ scale: 0.92 }] }]}>
+          <LinearGradient colors={a.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.actionTile}>
+            <Icon name={a.icon} size={24} color="#FFFFFF" />
+          </LinearGradient>
+          <T v="labelMd" style={{ fontSize: 12 }}>{a.label}</T>
         </Pressable>
       ))}
     </View>
+  );
+}
+
+/* ---------- Together khatam ---------- */
+
+function TogetherKhatam() {
+  const c = useCircles((s) => s.circles[0]);
+  const count = useCircles((s) => s.circles.length);
+  if (!c) {
+    return (
+      <Pressable accessibilityRole="button" onPress={() => router.push('/circle/new')} style={({ pressed }) => [styles.together, pressed && { opacity: 0.9 }]}>
+        <LinearGradient colors={['#0F766E', '#134E4A', '#1E1B4B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Pill label="Together khatam" tone="emerald" icon="account-group" />
+          <T v="labelMd" color={colors.emeraldBright}>30 juz</T>
+        </Row>
+        <T v="headlineMd">Finish the Quran together</T>
+        <T v="bodySm" color={colors.text} style={{ opacity: 0.8 }}>Share out the 30 juz with your family. Everyone reads their part, and you finish one khatam together.</T>
+        <View style={{ flexDirection: 'row', gap: 3 }}>
+          {Array.from({ length: 30 }, (_, i) => <View key={i} style={[styles.juzCell, { backgroundColor: i % 7 === 0 ? colors.emeraldBright : 'rgba(255,255,255,0.14)' }]} />)}
+        </View>
+        <Row gap={6}>
+          <Icon name="plus-circle" size={18} color={colors.emeraldBright} />
+          <T v="labelMd" color={colors.emeraldBright}>Start one</T>
+        </Row>
+      </Pressable>
+    );
+  }
+  const p = circleProgress(c);
+  const mine = c.juz.map((j, i) => ({ ...j, n: i + 1 })).filter((j) => j.by === ME && !j.done);
+  return (
+    <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/circle/[id]', params: { id: c.id } })} style={({ pressed }) => [styles.together, pressed && { opacity: 0.9 }]}>
+      <LinearGradient colors={['#0F766E', '#134E4A', '#1E1B4B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Pill label={c.khatams ? `Together · ${c.khatams}× complete` : 'Together khatam'} tone="emerald" icon="account-group" />
+        {count > 1 ? (
+          <Pressable hitSlop={8} onPress={() => router.push('/family')}>
+            <T v="labelMd" color={colors.emeraldBright}>All {count} ›</T>
+          </Pressable>
+        ) : <T v="labelMd" color={colors.textMuted}>before night {c.finishBy}</T>}
+      </Row>
+      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <T v="headlineMd" style={{ flex: 1 }} numberOfLines={1}>{c.name}</T>
+        <T v="monoLg" color={colors.emeraldBright} style={{ fontSize: 24 }}>{Math.round(p * 100)}%</T>
+      </Row>
+      <View style={{ flexDirection: 'row', gap: 3 }}>
+        {c.juz.map((j, i) => (
+          <View key={i} style={[styles.juzCell, { backgroundColor: j.done ? colors.emeraldBright : j.by === ME ? colors.goldBright : j.by ? 'rgba(255,213,107,0.35)' : 'rgba(255,255,255,0.14)' }]} />
+        ))}
+      </View>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Row gap={0}>
+          {c.members.slice(0, 5).map((m) => (
+            <View key={m.id} style={{ marginRight: -8 }}>
+              <Avatar name={m.name} size={26} ring={m.color} />
+            </View>
+          ))}
+        </Row>
+        <T v="labelMd" color={mine.length ? colors.goldBright : colors.text}>
+          {mine.length ? `Your turn: Juz ${mine.map((j) => j.n).slice(0, 3).join(', ')}` : `${c.juz.filter((j) => j.done).length} of 30 juz read`}
+        </T>
+      </Row>
+    </Pressable>
   );
 }
 
@@ -442,8 +548,15 @@ const styles = StyleSheet.create({
   tonightGlow: { position: 'absolute', top: -80, right: -60, width: 220, height: 220, borderRadius: 110, backgroundColor: colors.gold },
   duaBox: { backgroundColor: 'rgba(8,13,33,0.55)', borderRadius: radius.lg, padding: 12, gap: 4, borderWidth: 1, borderColor: colors.glassStroke },
   deed: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 9, borderRadius: radius.full, borderWidth: 1, borderColor: colors.glassStrokeStrong, backgroundColor: colors.glass1 },
-  action: { alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: radius.lg, backgroundColor: colors.glass1, borderWidth: 1, borderColor: colors.glassStroke },
-  actionIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  actionTile: { width: 58, height: 58, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
+  locked: { borderRadius: radius.xl, overflow: 'hidden' },
+  lockOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 6, padding: space.md },
+  lockBadge: { width: 58, height: 58, borderRadius: 29, backgroundColor: colors.goldBright, alignItems: 'center', justifyContent: 'center' },
+  lockGlow: { position: 'absolute', width: 84, height: 84, borderRadius: 42, backgroundColor: colors.gold },
+  clock: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 5, borderRadius: radius.full, backgroundColor: colors.goldSoft, borderWidth: 1, borderColor: colors.goldStroke },
+  readyIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  together: { borderRadius: radius.xl, overflow: 'hidden', padding: space.md, gap: 10, borderWidth: 1, borderColor: colors.emeraldStroke },
+  juzCell: { flex: 1, height: 10, borderRadius: 3 },
   unread: { position: 'absolute', top: 2, right: 2, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.ember, borderWidth: 2, borderColor: colors.background },
   deedOfDay: { marginTop: 4, padding: 10, borderRadius: radius.md, backgroundColor: colors.emeraldSoft },
   noteIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
